@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "468772966055",
+    "project_id": "used-book-marketplace",
+    "storage_bucket": "used-book-marketplace.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:468772966055:android:4d4d9050e88fa1d5b51582",
+        "android_client_info": {
+          "package_name": "com.example.used_book_marketplace_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEKnZh4ki9mYkZUCw9sknjjJuJXyMu1Yo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

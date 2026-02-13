@@ -6,7 +6,9 @@ class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Future<AppUser?> getCurrentUser(String userId) async {
+  User? get currentUser => _auth.currentUser;
+
+  Future<AppUser?> getUser(String userId) async {
     try {
       DocumentSnapshot doc = await _firestore
           .collection('users')
@@ -27,9 +29,7 @@ class AuthRepository {
         email: email,
         password: password,
       );
-      return getCurrentUser(userCredential.user!.uid);
-    } on FirebaseAuthException catch (e) {
-      throw Exception('Email atau Password Salah: ${e.message}');
+      return getUser(userCredential.user!.uid);
     } catch (e) {
       throw Exception('Gagal Login: $e');
     }

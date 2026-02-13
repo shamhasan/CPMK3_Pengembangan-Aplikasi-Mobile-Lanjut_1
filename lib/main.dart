@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:used_book_marketplace_app/screens/main_navigation_screen.dart';
+import 'di/application_module.dart' as di;
+import 'package:used_book_marketplace_app/routes/app_routes.dart';
+import 'package:used_book_marketplace_app/screens/auth/login_screen.dart';
+import 'package:used_book_marketplace_app/screens/auth/register_screen.dart';
+import 'package:used_book_marketplace_app/screens/buyer/home_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await di.init();
   runApp(const MainApp());
 }
 
@@ -9,12 +18,9 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
-        ),
-      ),
+    return GetMaterialApp(
+      getPages: AppRoutes.routes,
+      home: const RegisterScreen(),
     );
   }
 }
