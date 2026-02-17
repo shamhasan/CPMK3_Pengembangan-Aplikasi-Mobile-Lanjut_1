@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+
 import 'package:used_book_marketplace_app/services/auth/repositories/AuthRepository.dart';
 import 'package:used_book_marketplace_app/services/book/repositories/book_repository.dart';
 import 'package:used_book_marketplace_app/services/order/repositories/order_repository.dart';
@@ -10,5 +11,5 @@ void initRepositoriesModule(GetIt locator) {
   locator.registerLazySingleton<BookRepository>(() => BookRepository());
   locator.registerLazySingleton<OrderRepository>(() => OrderRepository());
   locator.registerLazySingleton<VoucherRepositories>(() => VoucherRepositories());
-  locator.registerLazySingleton<ReviewRepositories>(() => ReviewRepositories());
+  locator.registerLazySingleton<ReviewRepositories>(() => ReviewRepositories());  
 }

@@ -27,6 +27,7 @@ class CustomOutlinedButton extends StatelessWidget {
       width: width,
       height: height,
       child: OutlinedButton(
+        
         onPressed: onPressed,
         child: Text(title),
         style: OutlinedButton.styleFrom(

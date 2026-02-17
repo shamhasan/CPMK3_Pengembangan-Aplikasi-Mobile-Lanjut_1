@@ -85,4 +85,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'used-book-marketplace.firebasestorage.app',
     measurementId: 'G-EG39RJLSMG',
   );
+
 }

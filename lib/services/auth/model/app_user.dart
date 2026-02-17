@@ -48,6 +48,11 @@ class Buyer extends AppUser {
 }
 
 class Seller extends AppUser {
+  String phoneNumber;
+  
+  bool isEmailVerified;
+  bool isPhoneVerified;
+  
   int level;
   double rating;
   int activeListings;
@@ -56,7 +61,10 @@ class Seller extends AppUser {
     required super.id,
     required super.email,
     required super.name,
+    required this.phoneNumber,
     required this.level,
+    required this.isEmailVerified,
+    required this.isPhoneVerified,
     this.rating = 0,
     required this.activeListings,
   }) : super(role: 'seller');
@@ -65,6 +73,9 @@ class Seller extends AppUser {
     id: json["id"],
     email: json["email"],
     name: json["name"],
+    phoneNumber: json["phoneNumber"] ?? "",
+    isEmailVerified: json["isEmailVerified"] ?? false,
+    isPhoneVerified: json["isPhoneVerified"] ?? false,
     level: json["level"],
     rating: json["rating"]?.toDouble() ?? 0.0,
     activeListings: json["activeListings"],
@@ -75,6 +86,9 @@ class Seller extends AppUser {
     "id": id,
     "email": email,
     "name": name,
+    "phoneNumber": phoneNumber,
+    "isEmailVerified": isEmailVerified,
+    "isPhoneVerified": isPhoneVerified,
     "role": role,
     "level": level,
     "rating": rating,

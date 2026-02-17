@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 
 class AuthRepository {
@@ -55,9 +56,12 @@ class AuthRepository {
           id: uid,
           email: email,
           name: name,
+          phoneNumber: '',
           level: 0,
           activeListings: 0,
           rating: 0.0,
+          isEmailVerified: false,
+          isPhoneVerified: false,
         );
       } else if (role == "buyer") {
         newUser = Buyer(id: uid, email: email, name: name);
@@ -71,6 +75,33 @@ class AuthRepository {
     } catch (e) {
       throw Exception('Gagal Registrasi: $e');
     }
+  }
+
+  Future<void> sendEmailVerification() async {
+    try {
+      final user = _auth.currentUser;
+      if (user != null && !user.emailVerified) {
+        await user.sendEmailVerification();
+        Get.snackbar(
+          'Verifikasi Email',
+          'Email verifikasi telah dikirim. Silakan cek inbox Anda.',
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Gagal mengirim email verifikasi: $e',
+      );
+    }
+  }
+
+  Future<bool> checkEmailVerified() async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await user.reload(); 
+      return user.emailVerified;
+    }
+    return false;
   }
 
   Future<void> logout() async {

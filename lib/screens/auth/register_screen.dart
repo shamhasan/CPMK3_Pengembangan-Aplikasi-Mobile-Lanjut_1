@@ -18,11 +18,10 @@ enum Role { Buyer, Seller }
 class _RegisterScreenState extends State<RegisterScreen> {
   final authController = Get.put(Authcontrollers());
   String _selectedRole = Role.Buyer.name;
-
+  
   @override
   void initState() {
     super.initState();
-    authController.role = _selectedRole;
   }
 
   @override
@@ -106,7 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   .toList(),
               onChanged: (value) {
                 _selectedRole = value!.name;
-                authController.role = _selectedRole;
+                authController.role.value = _selectedRole;
               },
             ),
             SizedBox(height: 36),

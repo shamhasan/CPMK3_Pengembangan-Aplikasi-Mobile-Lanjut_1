@@ -10,12 +10,13 @@ class Authcontrollers extends GetxController {
   final AuthRepository repository = locator<AuthRepository>();
 
   Rxn<AppUser> currentUser = Rxn<AppUser>();
+  var role = "buyer".obs;
 
   @override
-  void onReady() {
+  void onReady()async {
     super.onReady();
     if (repository.currentUser != null) {
-      getCurrentUser();
+      await getCurrentUser();
       Get.offAllNamed(AppRoutes.home);
     }
   }
@@ -24,34 +25,48 @@ class Authcontrollers extends GetxController {
   final password = TextEditingController();
   final name = TextEditingController();
   String? userId;
-  String? role;
 
   Future<void> getCurrentUser() async {
     final user = repository.currentUser;
     if (user != null) {
       final userData = await repository.getUser(user.uid);
       currentUser.value = userData;
+      if (userData != null) {
+        role.value = userData.role; 
+      }
     }
   }
 
   Future<void> userLogin() async {
-    await repository.login(email.value.text, password.value.text);
+    await repository.login(email.text, password.text);
     await getCurrentUser();
     Get.offAllNamed(AppRoutes.home);
   }
 
   Future<void> userRegister() async {
+    try {
+      
     await repository.register(
       email.value.text,
       password.value.text,
       name.value.text,
       role!.toLowerCase(),
     );
+    await getCurrentUser();
     Get.offAllNamed(AppRoutes.home);
+    } catch (e) {
+      Get.snackbar('Register gagal', e.toString());      
+    }
   }
 
   Future<void> userLogout() async {
     await repository.logout();
+
+    currentUser.value = null; 
+    role.value = "buyer";
+    email.clear();
+    password.clear();
+
     Get.offAllNamed(AppRoutes.login);
   }
 }
