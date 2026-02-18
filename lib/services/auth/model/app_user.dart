@@ -56,6 +56,7 @@ class Seller extends AppUser {
   int level;
   double rating;
   int activeListings;
+  int totalSales;
 
   Seller({
     required super.id,
@@ -67,6 +68,7 @@ class Seller extends AppUser {
     required this.isPhoneVerified,
     this.rating = 0,
     required this.activeListings,
+    required this.totalSales,
   }) : super(role: 'seller');
 
   factory Seller.fromJson(Map<String, dynamic> json) => Seller(
@@ -79,6 +81,7 @@ class Seller extends AppUser {
     level: json["level"],
     rating: json["rating"]?.toDouble() ?? 0.0,
     activeListings: json["activeListings"],
+    totalSales: json["totalSales"] ?? 0,
   );
 
   @override
@@ -93,6 +96,7 @@ class Seller extends AppUser {
     "level": level,
     "rating": rating,
     "activeListings": activeListings,
+    "totalSales": totalSales,
   };
 
   String get badgeName {
