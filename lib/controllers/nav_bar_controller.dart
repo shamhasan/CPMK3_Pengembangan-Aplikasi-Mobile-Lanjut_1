@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:used_book_marketplace_app/controllers/AuthControllers.dart';
+import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/screens/buyer/home_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/order_screen.dart';

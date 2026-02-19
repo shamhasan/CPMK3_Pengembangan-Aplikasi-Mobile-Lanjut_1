@@ -33,10 +33,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // Widget _buildBody() {
-  //   return Obx(() => SingleChildScrollView(child: _buildContent()));
-  // }
-
   Widget _buildContent(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:used_book_marketplace_app/controllers/AuthControllers.dart';
+import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_text_field.dart';

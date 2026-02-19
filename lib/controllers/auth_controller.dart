@@ -55,7 +55,7 @@ class Authcontrollers extends GetxController {
         email.value.text,
         password.value.text,
         name.value.text,
-        role!.toLowerCase(),
+        role.toLowerCase(),
       );
       await getCurrentUser();
       Get.offAllNamed(AppRoutes.home);

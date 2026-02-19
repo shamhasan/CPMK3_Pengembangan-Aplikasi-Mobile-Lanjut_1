@@ -1,10 +1,19 @@
-import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloudinary_api/uploader/cloudinary_uploader.dart';
+import 'package:cloudinary_url_gen/cloudinary.dart';
+import 'package:flutter/material.dart';
+import 'package:cloudinary_api/src/request/model/uploader_params.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';
 
 class BookRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  final Cloudinary cloudinary = Cloudinary.fromStringUrl(
+    "cloudinary://418359674947218:gpClvbu9jLjLPYObjwUt4OOdqac@dak6uyba7",
+  );
 
   Future<List<Book?>> getAllBooks() async {
     try {
@@ -32,9 +41,39 @@ class BookRepository {
     }
   }
 
-  Future<Book?> storeBook(Book newBook) async {
+  Future<List<String>> uploadImages(List<File> images) async {
+    List<String> imageUrls = [];
     try {
-      await _firestore.collection('books').add(newBook.toJson());
+      for (var i = 0; i < images.length; i++) {
+        final response = await cloudinary.uploader().upload(
+          images[i],
+          params: UploadParams(uploadPreset: "used_book_marketplace"),
+        );
+
+        if (response?.data?.secureUrl != null) {
+          log("✅ Gambar ${i + 1} Sukses: ${response!.data!.secureUrl}");
+          imageUrls.add(response.data!.secureUrl!);
+        } else {
+          log("❌ Gambar ${i + 1} Gagal diupload!");
+          log(
+            "⚠️ Alasan dari Cloudinary: ${response?.error?.message ?? 'Tidak ada pesan error'}",
+          );
+        }
+      }
+      return imageUrls;
+    } catch (e) {
+      throw Exception('Gagal mengupload gambar: $e');
+    }
+  }
+
+  Future<void> storeBook(Book newBook) async {
+    try {
+      DocumentReference docRef = _firestore.collection('books').doc();
+
+      Map<String, dynamic> bookData = newBook.toJson();
+      bookData['id'] = docRef.id;
+
+      await docRef.set(bookData);
     } catch (e) {
       throw Exception('Gagal Menyimpan Buku: $e');
     }

@@ -1,7 +1,3 @@
-import 'dart:convert';
-
-// ignore_for_file: public_member_api_docs, sort_constructors_first
-
 class Book {
   final String id;
   final String sellerId;
@@ -12,18 +8,38 @@ class Book {
   final bool isApproved;
   final double price;
   final String status;
+  final String description;
+  final String category;
+  final int weight;
+  final int stock;
+  final String? isbn;
+  final String? rejectionNotes;
+  final String publisher;
+  final int yearPublished;
+  final String language;
+  final DateTime createdAt;
 
   Book({
     required this.id,
     required this.sellerId,
     required this.title,
     required this.author,
-    required this.conditionLevel,
-    required this.images,
-    required this.isApproved,
-    required this.price,
-    required this.status,
-  });
+    this.conditionLevel = 'C', // Default: Good
+    this.images = const [],
+    this.isApproved = false,
+    this.price = 0.0,
+    this.status = 'available',
+    this.description = '',
+    this.category = 'Umum',
+    this.weight = 500, // Standar berat buku (gr)
+    this.stock = 1,
+    this.isbn = '',
+    this.rejectionNotes = '',
+    this.publisher = '-',
+    this.yearPublished = 2024,
+    this.language = 'Indonesia',
+    DateTime? createdAt,
+  }) : this.createdAt = createdAt ?? DateTime.now();
 
   bool get isValidPhotoCount => images.length >= 4;
 
@@ -36,22 +52,34 @@ class Book {
       case 'C':
         return 'Good';
       case 'D':
-        return 'Needs Atention';
+        return 'Needs Attention';
       default:
         return 'Unknown';
     }
   }
 
   factory Book.fromJson(Map<String, dynamic> json) => Book(
-    id: json['id'],
-    sellerId: json['sellerId'],
-    title: json['title'],
-    author: json['author'],
-    conditionLevel: json['conditionLevel'],
-    images: json['images'],
-    isApproved: json['isApproved'],
-    price: json['price'],
-    status: json['status'],
+    id: json['id'] as String? ?? '',
+    sellerId: json['sellerId'] as String? ?? '',
+    title: json['title'] as String? ?? 'No Title',
+    author: json['author'] as String? ?? 'Unknown Author',
+    conditionLevel: json['conditionLevel'] as String? ?? 'C',
+    images: List<String>.from(json['images'] ?? []),
+    isApproved: json['isApproved'] as bool? ?? false,
+    price: (json['price'] as num?)?.toDouble() ?? 0.0,
+    status: json['status'] as String? ?? 'available',
+    description: json['description'] as String? ?? '',
+    category: json['category'] as String? ?? 'Umum',
+    weight: json['weight'] as int? ?? 500,
+    stock: json['stock'] as int? ?? 1,
+    isbn: json['isbn'] as String? ?? '',
+    rejectionNotes: json['rejectionNotes'] as String? ?? '',
+    publisher: json['publisher'] as String? ?? '-',
+    yearPublished: json['yearPublished'] as int? ?? 2024,
+    language: json['language'] as String? ?? 'Indonesia',
+    createdAt: json['createdAt'] != null
+        ? (json['createdAt'] as dynamic).toDate()
+        : DateTime.now(),
   );
 
   Map<String, dynamic> toJson() {
@@ -62,9 +90,19 @@ class Book {
       'author': author,
       'conditionLevel': conditionLevel,
       'images': images,
-      'inApproved': isApproved,
+      'isApproved': isApproved,
       'price': price,
       'status': status,
+      'description': description,
+      'category': category,
+      'weight': weight,
+      'stock': stock,
+      'isbn': isbn,
+      'rejectionNotes': rejectionNotes,
+      'publisher': publisher,
+      'yearPublished': yearPublished,
+      'language': language,
+      'createdAt': createdAt,
     };
   }
 }

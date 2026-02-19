@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 class CustomTextField extends StatelessWidget {
   final String labelText;
   final String hintText;
-  final Icon prefixIcon;
+  Widget? prefixIcon;
+  String? prefixText;
+  TextInputType? typeKeyboard;
   TextEditingController? controller;
   bool? isObscure;
 
@@ -12,16 +14,20 @@ class CustomTextField extends StatelessWidget {
     super.key,
     required this.labelText,
     required this.hintText,
-    required this.prefixIcon,
+    this.prefixIcon ,
     required this.controller,
+    this.typeKeyboard = TextInputType.text,
     this.isObscure = false,
+    this.prefixText,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      keyboardType: typeKeyboard,
       decoration: InputDecoration(
+        prefixText: prefixText,
         labelText: labelText,
         hint: Text(hintText),
         prefixIcon: prefixIcon,
