@@ -2,7 +2,6 @@ import 'package:get/get_navigation/get_navigation.dart';
 import 'package:used_book_marketplace_app/screens/auth/login_screen.dart';
 import 'package:used_book_marketplace_app/screens/auth/phone_verify_screen.dart';
 import 'package:used_book_marketplace_app/screens/auth/register_screen.dart';
-import 'package:used_book_marketplace_app/screens/buyer/home_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/order_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/wishlist_screen.dart';
 import 'package:used_book_marketplace_app/screens/main_navigation_screen.dart';

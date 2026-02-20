@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -11,9 +12,12 @@ import 'package:used_book_marketplace_app/services/book/repositories/book_reposi
 
 import '../di/application_module.dart';
 
-class Bookcontroller extends GetxController {
+class BookController extends GetxController {
   final BookRepository repository = locator<BookRepository>();
   final AuthRepository authRepository = locator<AuthRepository>();
+
+  RxList<Book?> books = <Book?>[].obs;
+  RxMap<String, String> sellerNames = <String, String>{}.obs;
 
   final title = TextEditingController();
   final author = TextEditingController();
@@ -32,6 +36,36 @@ class Bookcontroller extends GetxController {
   RxString selectedCategory = 'Komputer & Teknologi'.obs;
 
   RxBool isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchBooks();
+  }
+
+  Future<void> fetchBooks() async {
+    try {
+      isLoading.value = true;
+      final result = await getAllBooks();
+      books.assignAll(result);
+      await fetchSellerNames(result);
+    } catch (e) {
+      log("Error fetching books: $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> fetchSellerNames(List<Book?> books) async {
+    for (var book in books) {
+      if (book != null && !sellerNames.containsKey(book.sellerId)) {
+        final user = await authRepository.getUser(book.sellerId);
+        if (user != null) {
+          sellerNames[book.sellerId] = user.name;
+        }
+      }
+    }
+  }
 
   Future<void> pickImages() async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
@@ -83,7 +117,20 @@ class Bookcontroller extends GetxController {
       isLoading.value = true;
       String currentSellerId = authRepository.currentUser!.uid;
 
-      List<String> uploadedUrls = await repository.uploadImages(images);
+      final Either<String, List<String>> uploadResult = await repository
+          .uploadImages(images);
+
+      final List<String> uploadedUrls = uploadResult.fold<List<String>>((
+        failure,
+      ) {
+        Get.snackbar("Gagal", failure);
+        return <String>[];
+      }, (urls) => urls);
+
+      if (uploadedUrls.isEmpty) {
+        isLoading.value = false;
+        return;
+      }
 
       Book newBook = Book(
         id: '',

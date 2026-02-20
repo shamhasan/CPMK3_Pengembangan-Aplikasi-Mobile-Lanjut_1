@@ -10,7 +10,7 @@ import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 import 'package:used_book_marketplace_app/services/auth/repositories/auth_repository.dart';
 
-class Authcontrollers extends GetxController {
+class AuthController extends GetxController {
   final AuthRepository repository = locator<AuthRepository>();
 
   Rxn<AppUser> currentUser = Rxn<AppUser>();

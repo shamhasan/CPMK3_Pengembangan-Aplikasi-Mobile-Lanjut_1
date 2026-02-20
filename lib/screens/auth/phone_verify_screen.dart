@@ -15,7 +15,7 @@ class PhoneVerifyScreen extends StatefulWidget {
 }
 
 class _PhoneVerifyScreenState extends State<PhoneVerifyScreen> {
-  final Authcontrollers _authController = Get.find<Authcontrollers>();
+  final AuthController _authController = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +52,10 @@ class _PhoneVerifyScreenState extends State<PhoneVerifyScreen> {
                       height: 40,
                       width: double.infinity,
                       title: "Send OTP Code",
-                      foregroundColor: Colors.green,
-                      backgroundColor: Colors.white,
-                      sideColor: Colors.green,
                       onPressed: () {
-                        log("Send OTP Code button pressed: ${_authController.phoneNumber.text}"); 
+                        log(
+                          "Send OTP Code button pressed: ${_authController.phoneNumber.text}",
+                        );
 
                         _authController.requestOTP(
                           _authController.phoneNumber.text,

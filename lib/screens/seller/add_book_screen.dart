@@ -15,7 +15,7 @@ class AddBookScreen extends StatefulWidget {
 }
 
 class _AddBookScreenState extends State<AddBookScreen> {
-  final _bookController = Get.put(Bookcontroller());
+  final _bookController = Get.put(BookController());
 
   @override
   Widget build(BuildContext context) {
@@ -206,9 +206,6 @@ class _AddBookScreenState extends State<AddBookScreen> {
             height: 45,
             width: double.infinity,
             title: 'Add Book',
-            foregroundColor: Colors.white,
-            backgroundColor: Colors.blueAccent,
-            sideColor: Colors.blueAccent,
           ),
         ],
       ),

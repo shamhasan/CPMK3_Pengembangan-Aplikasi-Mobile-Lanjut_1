@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloudinary_api/uploader/cloudinary_uploader.dart';
 import 'package:cloudinary_url_gen/cloudinary.dart';
-import 'package:flutter/material.dart';
+import 'package:dartz/dartz.dart';
 import 'package:cloudinary_api/src/request/model/uploader_params.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';
 
@@ -41,7 +41,7 @@ class BookRepository {
     }
   }
 
-  Future<List<String>> uploadImages(List<File> images) async {
+  Future<Either<String, List<String>>> uploadImages(List<File> images) async {
     List<String> imageUrls = [];
     try {
       for (var i = 0; i < images.length; i++) {
@@ -55,14 +55,14 @@ class BookRepository {
           imageUrls.add(response.data!.secureUrl!);
         } else {
           log("❌ Gambar ${i + 1} Gagal diupload!");
-          log(
-            "⚠️ Alasan dari Cloudinary: ${response?.error?.message ?? 'Tidak ada pesan error'}",
+          return left(
+            "Gambar ${i + 1} Gagal diupload: ${response?.error?.message ?? 'Unknown error'}",
           );
         }
       }
-      return imageUrls;
+      return right(imageUrls);
     } catch (e) {
-      throw Exception('Gagal mengupload gambar: $e');
+      return left('Gagal mengupload gambar: $e');
     }
   }
 
@@ -85,6 +85,7 @@ class BookRepository {
           .collection('books')
           .doc(updatedBook.id)
           .update(updatedBook.toJson());
+      return updatedBook;
     } catch (e) {
       throw Exception('Gagal Memperbarui Buku: $e');
     }

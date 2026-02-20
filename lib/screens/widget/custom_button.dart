@@ -5,9 +5,6 @@ class CustomOutlinedButton extends StatelessWidget {
   final double height;
   final double width;
   final String title;
-  final Color foregroundColor;
-  final Color backgroundColor;
-  final Color sideColor;
   final VoidCallback? onPressed;
 
   const CustomOutlinedButton({
@@ -15,9 +12,6 @@ class CustomOutlinedButton extends StatelessWidget {
     required this.height,
     required this.width,
     required this.title,
-    required this.foregroundColor,
-    required this.backgroundColor,
-    required this.sideColor,
     this.onPressed,
   });
 
@@ -28,17 +22,14 @@ class CustomOutlinedButton extends StatelessWidget {
       height: height,
       child: OutlinedButton(
         onPressed: onPressed,
-        child: Text(
-          title,
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
+        child: Text(title),
         style: OutlinedButton.styleFrom(
-          foregroundColor: foregroundColor,
-          backgroundColor: backgroundColor,
+          foregroundColor: Colors.white,
+          backgroundColor: Colors.blueAccent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.0),
           ),
-          side: BorderSide(color: sideColor),
+          side: BorderSide(color: Colors.blueAccent),
         ),
       ),
     );

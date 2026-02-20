@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
-import 'package:used_book_marketplace_app/screens/auth/register_screen.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_text_field.dart';
 
@@ -15,11 +14,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final authController = Get.put(Authcontrollers());
+  final authController = Get.put(AuthController());
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SafeArea(child: _buildContent()));
+    return Scaffold(body: SafeArea(child: _buildBody()));
   }
 
   Widget _buildBody() {
@@ -72,9 +71,6 @@ class _LoginScreenState extends State<LoginScreen> {
             SizedBox(height: 36),
             CustomOutlinedButton(
               title: 'Login',
-              foregroundColor: Colors.white,
-              sideColor: Colors.transparent,
-              backgroundColor: Colors.blue,
               height: screenHeight * 0.04,
               width: double.infinity,
               onPressed: () {
