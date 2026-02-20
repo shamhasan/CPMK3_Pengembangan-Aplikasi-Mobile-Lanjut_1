@@ -6,6 +6,7 @@ import 'package:cloudinary_api/uploader/cloudinary_uploader.dart';
 import 'package:cloudinary_url_gen/cloudinary.dart';
 import 'package:dartz/dartz.dart';
 import 'package:cloudinary_api/src/request/model/uploader_params.dart';
+import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';
 
 class BookRepository {
@@ -24,6 +25,28 @@ class BookRepository {
       return books;
     } catch (e) {
       throw Exception('Gagal Mengambil Buku: $e');
+    }
+  }
+
+  Future<Either<String, String>> phoneVerify(
+    AppUser user,
+    String phoneNumber,
+  ) async {
+    try {
+      // 1. Langsung update dokumen user di Firestore
+      await _firestore.collection('users').doc(user.id).update({
+        'phoneNumber': phoneNumber,
+        'isPhoneVerified': true, // Langsung tembak true tanpa OTP
+      });
+
+      return const Right(
+        "Nomor HP berhasil disimpan dan diverifikasi otomatis.",
+      );
+    } catch (e) {
+      log("Error verify phone number: $e");
+      return const Left(
+        "Terjadi kesalahan saat menyimpan nomor. Silakan coba lagi.",
+      );
     }
   }
 

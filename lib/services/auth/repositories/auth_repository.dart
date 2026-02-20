@@ -1,4 +1,7 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dartz/dartz.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
@@ -8,7 +11,6 @@ class AuthRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   User? get currentUser => _auth.currentUser;
-  String? _verificationId;
 
   Future<AppUser?> getUser(String userId) async {
     try {
@@ -126,101 +128,24 @@ class AuthRepository {
     return false;
   }
 
-  Future<bool> checkPhoneVerified() async {
-    final user = _auth.currentUser;
-    if (user != null) {
-      await user.reload();
-      if (user.phoneNumber != null) {
-        await _firestore.collection('users').doc(user.uid).update({
-          'isPhoneVerified': true,
-          'phoneNumber': user.phoneNumber,
-        });
-        await updateSellerLevel(user.uid);
-        return true;
-      }
-    }
-    return false;
-  }
-
-  Future<void> sendPhoneVerification(
+  Future<Either<String, String>> phoneVerify(
+    AppUser user,
     String phoneNumber,
-    Function onCodeSent,
   ) async {
     try {
-      await _auth.verifyPhoneNumber(
-        phoneNumber: phoneNumber,
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          await _auth.currentUser?.linkWithCredential(credential);
-          Get.showSnackbar(
-            GetSnackBar(
-              title: 'Verifikasi Berhasil',
-              message: 'Nomor telepon berhasil diverifikasi.',
-              duration: Duration(seconds: 3),
-            ),
-          );
-        },
-        verificationFailed: (FirebaseAuthException e) {
-          if (e.code == "invalid-phone-number") {
-            Get.snackbar('Error', 'Nomor telepon tidak valid');
-          } else {
-            Get.snackbar(
-              'Error',
-              'Gagal mengirim kode verifikasi: ${e.message}',
-            );
-          }
-        },
-        codeSent: (String verificationId, int? resendToken) {
-          _verificationId = verificationId;
-          onCodeSent();
-          Get.showSnackbar(
-            GetSnackBar(
-              title: 'Kode Terkirim',
-              message: 'Kode verifikasi telah dikirim ke $phoneNumber.',
-              duration: Duration(seconds: 3),
-            ),
-          );
-        },
-        codeAutoRetrievalTimeout: (String verificationId) {
-          _verificationId = verificationId;
-        },
+      await _firestore.collection('users').doc(user.id).update({
+        'phoneNumber': phoneNumber,
+        'isPhoneVerified': true,
+      });
+
+      return const Right(
+        "Nomor HP berhasil disimpan dan diverifikasi otomatis.",
       );
     } catch (e) {
-      Get.showSnackbar(
-        GetSnackBar(
-          title: 'Error',
-          message: 'Terjadi kegagalan: $e',
-          duration: Duration(seconds: 3),
-        ),
+      log("Error verify phone number: $e");
+      return const Left(
+        "Terjadi kesalahan saat menyimpan nomor. Silakan coba lagi.",
       );
-    }
-  }
-
-  Future<bool> verifyCode(String smsCode) async {
-    try {
-      if (_verificationId == null) {
-        Get.snackbar(
-          'Error',
-          'Kode verifikasi tidak ditemukan. Silakan coba lagi.',
-        );
-        return false;
-      }
-      final credential = PhoneAuthProvider.credential(
-        verificationId: _verificationId!,
-        smsCode: smsCode,
-      );
-
-      await _auth.currentUser?.linkWithCredential(credential);
-      return true;
-    } catch (e) {
-      Get.showSnackbar(
-        GetSnackBar(
-          title: 'Error',
-          message:
-              'Kode verifikasi salah atau sudah kadaluarsa. Silakan coba lagi.',
-          duration: Duration(seconds: 3),
-        ),
-      );
-      return false;
     }
   }
 

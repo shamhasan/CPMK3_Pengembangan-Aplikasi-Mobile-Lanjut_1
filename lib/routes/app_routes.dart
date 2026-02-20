@@ -10,7 +10,7 @@ import 'package:used_book_marketplace_app/screens/seller/add_book_screen.dart';
 import 'package:used_book_marketplace_app/screens/seller/listing_screen.dart';
 
 class AppRoutes {
-  static const String register = '/register';
+  static const String register = '/re\gister';
   static const String login = '/login';
 
   static const String home = '/home';

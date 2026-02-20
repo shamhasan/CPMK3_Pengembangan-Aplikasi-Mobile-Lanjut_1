@@ -1,7 +1,6 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/di/application_module.dart';
@@ -96,81 +95,34 @@ class AuthController extends GetxController {
     }
   }
 
-  Future<void> checkPhoneVerified() async {
-    bool phoneVerified = await repository.checkPhoneVerified();
-    if (phoneVerified) {
-      await getCurrentUser();
-      await repository.updateUser(currentUser.value!);
-      Get.snackbar(
-        "Sukses Verifikasi",
-        "Nomor telepon anda telah terverifikasi, silakan lanjutkan ke aplikasi",
-      );
+  Future<void> phoneVerify(AppUser user, String phoneNumber) async {
+    if (phoneNumber.isEmpty || phoneNumber.length < 8) {
+      Get.snackbar("Warning", "Masukkan nomor telepon yang valid!");
+      return;
     }
-  }
 
-  Future<void> requestOTP(String phoneNumberValue) async {
-    final user = repository.currentUser;
+    final result = await repository.phoneVerify(user, phoneNumber);
 
-    if (user != null) {
-      user.reload();
-      await checkPhoneVerified();
-      if (user != null && user.phoneNumber == null) {
-        if (phoneNumberValue.isEmpty) {
-          Get.snackbar("Error", "Please enter a phone number");
-          return;
-        }
-        String formattedPhone = phoneNumberValue.trim();
-
-        log("input user phone number: $phoneNumberValue");
-        log("Original phone number: $formattedPhone");
-        if (formattedPhone.startsWith("0")) {
-          formattedPhone = formattedPhone.substring(1);
-        }
-        if (!formattedPhone.startsWith("+62")) {
-          formattedPhone = "+62$formattedPhone";
-        }
-        log("Formatted phone number: $formattedPhone");
-        await repository.sendPhoneVerification(formattedPhone, () {
-          otpController.clear();
-          Get.defaultDialog(
-            title: "Enter OTP",
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text("Code has Sent to $formattedPhone"),
-                TextField(
-                  controller: otpController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: "OTP Code"),
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onSubmitted: (code) async {
-                    bool success = await repository.verifyCode(code);
-                    if (success) {
-                      Get.back();
-                      Get.snackbar(
-                        "Success",
-                        "Phone number verified successfully",
-                      );
-                      await getCurrentUser();
-                      log("message code: $phoneNumberValue");
-                    } else {
-                      Get.snackbar("Error", "Invalid OTP code");
-                    }
-
-                    log("message code: $phoneNumberValue");
-                  },
-                ),
-              ],
-            ),
-          );
-        });
-      } else {
+    result.fold(
+      (errorMessage) {
         Get.snackbar(
-          "Gagal Mengirim Verifikasi",
-          "Tidak ada pengguna yang sedang login atau nomor telepon sudah terverifikasi.",
+          "Failed",
+          errorMessage,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Get.theme.colorScheme.error,
+          colorText: Get.theme.colorScheme.onError,
         );
-      }
-    }
+      },
+      (successMessage) async {
+        Get.snackbar(
+          "Sukses",
+          successMessage,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+
+        await updateSellerLevel();
+      },
+    );
   }
 
   Future<void> updateSellerLevel() async {

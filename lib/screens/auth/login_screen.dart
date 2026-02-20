@@ -22,7 +22,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildBody() {
-    return Obx(() => SingleChildScrollView(child: _buildContent()));
+    return SingleChildScrollView(child: _buildContent());
   }
 
   Widget _buildContent() {

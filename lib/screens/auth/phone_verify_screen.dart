@@ -57,7 +57,8 @@ class _PhoneVerifyScreenState extends State<PhoneVerifyScreen> {
                           "Send OTP Code button pressed: ${_authController.phoneNumber.text}",
                         );
 
-                        _authController.requestOTP(
+                        _authController.phoneVerify(
+                          _authController.currentUser.value!,
                           _authController.phoneNumber.text,
                         );
                       },
