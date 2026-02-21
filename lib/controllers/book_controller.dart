@@ -19,6 +19,8 @@ class BookController extends GetxController {
   RxList<Book?> books = <Book?>[].obs;
   RxMap<String, String> sellerNames = <String, String>{}.obs;
 
+  RxList<Book?> pendingBooks = <Book?>[].obs;
+
   final title = TextEditingController();
   final author = TextEditingController();
   final price = TextEditingController();
@@ -41,6 +43,7 @@ class BookController extends GetxController {
   void onInit() {
     super.onInit();
     fetchBooks();
+    getPendingBooks();
   }
 
   Future<void> fetchBooks() async {
@@ -65,6 +68,19 @@ class BookController extends GetxController {
         }
       }
     }
+  }
+
+  Future<Either<String, List>> getPendingBooks() async {
+    final result = await repository.getPendingBooks();
+    return result.fold(
+      (failure) {
+        return left(failure);
+      },
+      (books) {
+        pendingBooks.assignAll(books as List<Book?>);
+        return right(books);
+      },
+    );
   }
 
   Future<void> pickImages() async {
@@ -149,7 +165,7 @@ class BookController extends GetxController {
         conditionLevel: selectedConditionLevel.value,
         category: selectedCategory.value,
         images: uploadedUrls,
-        isApproved: false,
+        isApproved: "pending",
         status: 'available',
         createdAt: DateTime.now(),
         language: 'Indonesia',

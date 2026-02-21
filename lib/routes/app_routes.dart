@@ -1,9 +1,11 @@
 import 'package:get/get_navigation/get_navigation.dart';
+import 'package:used_book_marketplace_app/screens/admin/admin_dashboard_screen.dart';
 import 'package:used_book_marketplace_app/screens/auth/login_screen.dart';
 import 'package:used_book_marketplace_app/screens/auth/phone_verify_screen.dart';
 import 'package:used_book_marketplace_app/screens/auth/register_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/order_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/wishlist_screen.dart';
+import 'package:used_book_marketplace_app/screens/detail_book_screen.dart';
 import 'package:used_book_marketplace_app/screens/main_navigation_screen.dart';
 import 'package:used_book_marketplace_app/screens/profile_screen.dart';
 import 'package:used_book_marketplace_app/screens/seller/add_book_screen.dart';
@@ -20,6 +22,9 @@ class AppRoutes {
 
   static const String listingScreen = '/listing';
   static const String addBookScreen = '/add-book';
+  static const String detailBookScreen = '/detail-book';
+
+  static const String adminDashboardScreen = '/admin-dashboard';
 
   static const String order = '/order';
   static const String wishlist = '/wishlist';
@@ -34,7 +39,13 @@ class AppRoutes {
     GetPage(name: AppRoutes.order, page: () => OrderScreen()),
     GetPage(name: AppRoutes.profile, page: () => ProfileScreen()),
 
+    GetPage(
+      name: AppRoutes.adminDashboardScreen,
+      page: () => AdminDashboardScreen(),
+    ),
+
     GetPage(name: AppRoutes.listingScreen, page: () => ListingScreen()),
     GetPage(name: AppRoutes.addBookScreen, page: () => AddBookScreen()),
+    GetPage(name: AppRoutes.detailBookScreen, page: () => DetailBookScreen()),
   ];
 }

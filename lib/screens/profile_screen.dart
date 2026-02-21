@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
-import 'package:used_book_marketplace_app/screens/buyer/build_general_screen.dart';
-import 'package:used_book_marketplace_app/screens/seller/build_seller_screen.dart';
+import 'package:used_book_marketplace_app/screens/admin/admin_profile_screen.dart';
+import 'package:used_book_marketplace_app/screens/buyer/buyer_profile_screen.dart';
+import 'package:used_book_marketplace_app/screens/seller/seller_profile_screen.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -28,10 +29,12 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildContent(BuildContext context) {
     final user = authController.currentUser.value;
 
-    if (user is Buyer || user is Admin) {
-      return BuildGeneralScreen(user: user, authcontrollers: authController);
+    if (user is Buyer) {
+      return BuyerProfileScreen(user: user, authcontrollers: authController);
     } else if (user is Seller) {
-      return BuildSellerScreen(user: user, authcontrollers: authController);
+      return SellerProfileScreen(user: user, authcontrollers: authController);
+    } else if (user is Admin) {
+      return AdminProfileScreen();
     }
     return const Scaffold(body: Center(child: Text("No Data")));
   }

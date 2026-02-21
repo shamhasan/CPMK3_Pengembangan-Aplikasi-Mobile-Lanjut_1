@@ -2,7 +2,9 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
+import 'package:used_book_marketplace_app/screens/widget/approval_indicator.dart';
 
 class ListingScreen extends StatefulWidget {
   const ListingScreen({super.key});
@@ -12,13 +14,14 @@ class ListingScreen extends StatefulWidget {
 }
 
 class _ListingScreenState extends State<ListingScreen> {
+  final bookController = Get.find<BookController>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Listing")),
       body: SingleChildScrollView(
         child: ListView.builder(
-          itemCount: 4,
+          itemCount: bookController.books.length,
           shrinkWrap: true,
           physics: ScrollPhysics(),
           itemBuilder: (context, index) {
@@ -36,43 +39,24 @@ class _ListingScreenState extends State<ListingScreen> {
                 ),
                 child: GestureDetector(
                   onTap: () {
-                    log("Book Title pressed: $index");
+                    log(
+                      "Book Title pressed: ${bookController.books[index]!.title}",
+                    );
                   },
                   child: ListTile(
                     leading: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
                       child: Image.network(
-                        "https://m.media-amazon.com/images/I/81kg51XRc1L._SY466_.jpg",
+                        bookController.books[index]!.images[0],
                         height: 120,
                         width: 60,
                         fit: BoxFit.cover,
                       ),
                     ),
-                    title: Text("Book Title"),
-                    subtitle: Text("Book Author"),
-                    trailing: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.red),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4.0),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text("Unverified"),
-                            SizedBox(width: 5),
-                            Container(
-                              height: 5,
-                              width: 5,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.red,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    title: Text(bookController.books[index]!.title),
+                    subtitle: Text(bookController.books[index]!.author),
+                    trailing: ApprovalIndicator(
+                      book: bookController.books[index]!,
                     ),
                   ),
                 ),

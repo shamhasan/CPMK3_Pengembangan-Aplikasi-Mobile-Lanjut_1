@@ -1,25 +1,27 @@
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
+import 'package:used_book_marketplace_app/controllers/book_controller.dart';
+import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
-import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
+import 'package:used_book_marketplace_app/screens/widget/profile_card_widget.dart';
 
-class BuildGeneralScreen extends StatelessWidget {
-  const BuildGeneralScreen({
-    super.key,
-    required this.user,
-    required this.authcontrollers,
-  });
-
-  final AppUser? user;
-  final AuthController authcontrollers;
+class AdminProfileScreen extends StatelessWidget {
+  const AdminProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final authController = Get.find<AuthController>();
+    final bookController = Get.find<BookController>();
     return Scaffold(
       backgroundColor: Colors.blue,
       appBar: AppBar(
-        title: Text("Profile", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          "Admin Profile",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         centerTitle: true,
         backgroundColor: Colors.transparent,
       ),
@@ -45,30 +47,32 @@ class BuildGeneralScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 10),
                   Text(
-                    user!.name,
+                    authController.currentUser.value!.name,
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 5),
-                  Text(user!.email),
+                  Text(authController.currentUser.value!.email),
+                  SizedBox(height: 10),
+                  GestureDetector(
+                    onTap: () {
+                      Get.toNamed(AppRoutes.adminDashboardScreen);
+                    },
+                    child: ProfileCardWidget(
+                      user: null,
+                      title: 'Book to Review',
+                      value: bookController.pendingBooks.length.toString(),
+                    ),
+                  ),
                   Expanded(child: Container()),
                   CustomOutlinedButton(
                     height: 40,
                     width: double.infinity,
                     title: "Logout",
                     onPressed: () {
-                      authcontrollers.userLogout();
+                      authController.userLogout();
                     },
                   ),
                   SizedBox(height: 10),
-                  CustomOutlinedButton(
-                    height: 40,
-                    width: double.infinity,
-                    title: "Verifikasi Email",
-                    onPressed: () {
-                      log("Verifikasi Email button pressed");
-                      authcontrollers.sendEmailVerification();
-                    },
-                  ),
                 ],
               ),
             ),

@@ -28,25 +28,24 @@ class BookRepository {
     }
   }
 
-  Future<Either<String, String>> phoneVerify(
-    AppUser user,
-    String phoneNumber,
-  ) async {
+  Future<Either<String, List>> getPendingBooks() async {
     try {
-      // 1. Langsung update dokumen user di Firestore
-      await _firestore.collection('users').doc(user.id).update({
-        'phoneNumber': phoneNumber,
-        'isPhoneVerified': true, // Langsung tembak true tanpa OTP
-      });
+      final QuerySnapshot snapshot = await _firestore
+          .collection("books")
+          .where("isApproved", isEqualTo: false)
+          .get();
 
-      return const Right(
-        "Nomor HP berhasil disimpan dan diverifikasi otomatis.",
+      final List<Book> pendingBooks = snapshot.docs
+          .map((doc) => Book.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      log(
+        "Berhasil mengambil ${pendingBooks.length} buku yang perlu direview.",
       );
+      return right(pendingBooks);
     } catch (e) {
-      log("Error verify phone number: $e");
-      return const Left(
-        "Terjadi kesalahan saat menyimpan nomor. Silakan coba lagi.",
-      );
+      log("Error mengambil buku pending: $e");
+      return left("Gagal mengambil buku pending");
     }
   }
 

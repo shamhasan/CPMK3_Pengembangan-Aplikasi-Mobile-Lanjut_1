@@ -15,10 +15,10 @@ abstract class AppUser {
 
     if (role == "seller") {
       return Seller.fromJson(json);
-    } else if (role == "buyer") {
-      return Buyer.fromJson(json);
-    } else {
+    } else if (role == "admin") {
       return Admin.fromJson(json);
+    } else {
+      return Buyer.fromJson(json);
     }
   }
 
@@ -33,26 +33,62 @@ class Admin extends AppUser {
       Admin(id: json["id"], email: json["email"], name: json["name"]);
 
   @override
-  Map<String, dynamic> toJson() => {"id": id, "email": email, "name": name};
+  Map<String, dynamic> toJson() => {
+    "id": id,
+    "email": email,
+    "name": name,
+    "role": role,
+  };
 }
 
 class Buyer extends AppUser {
-  Buyer({required super.id, required super.email, required super.name})
-    : super(role: 'buyer');
+  String phoneNumber;
+  String address;
+  List<String> wishlist;
 
-  factory Buyer.fromJson(Map<String, dynamic> json) =>
-      Buyer(id: json["id"], email: json["email"], name: json["name"]);
+  int totalSales;
+  Buyer({
+    required super.id,
+    required super.email,
+    required super.name,
+    required this.phoneNumber,
+    required this.address,
+    this.wishlist = const [],
+    required this.totalSales,
+  }) : super(role: 'buyer');
+
+  factory Buyer.fromJson(Map<String, dynamic> json) => Buyer(
+    id: json["id"],
+    email: json["email"],
+    name: json["name"],
+    phoneNumber: json["phoneNumber"],
+    address: json["address"],
+    wishlist: json["wishlist"] != null
+        ? List<String>.from(json["wishlist"])
+        : [],
+    totalSales: json["totalSales"],
+  );
 
   @override
-  Map<String, dynamic> toJson() => {"id": id, "email": email, "name": name};
+  Map<String, dynamic> toJson() => {
+    "id": id,
+    "email": email,
+    "name": name,
+    "role": role,
+    "phoneNumber": phoneNumber,
+    "address": address,
+    "wishlist": wishlist,
+    "totalSales": totalSales,
+  };
 }
 
 class Seller extends AppUser {
   String phoneNumber;
-  
+  String address;
+
   bool isEmailVerified;
   bool isPhoneVerified;
-  
+
   int level;
   double rating;
   int activeListings;
@@ -63,6 +99,7 @@ class Seller extends AppUser {
     required super.email,
     required super.name,
     required this.phoneNumber,
+    required this.address,
     required this.level,
     required this.isEmailVerified,
     required this.isPhoneVerified,
@@ -76,6 +113,7 @@ class Seller extends AppUser {
     email: json["email"],
     name: json["name"],
     phoneNumber: json["phoneNumber"] ?? "",
+    address: json["address"] ?? "",
     isEmailVerified: json["isEmailVerified"] ?? false,
     isPhoneVerified: json["isPhoneVerified"] ?? false,
     level: json["level"],
@@ -90,6 +128,7 @@ class Seller extends AppUser {
     "email": email,
     "name": name,
     "phoneNumber": phoneNumber,
+    "address": address,
     "isEmailVerified": isEmailVerified,
     "isPhoneVerified": isPhoneVerified,
     "role": role,

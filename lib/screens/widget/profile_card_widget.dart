@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 
-class profileCardWidget extends StatelessWidget {
-  const profileCardWidget({
+class ProfileCardWidget extends StatelessWidget {
+  const ProfileCardWidget({
     super.key,
     required this.user,
     required this.title,

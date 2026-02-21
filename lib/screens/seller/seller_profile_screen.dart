@@ -7,8 +7,8 @@ import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
 import 'package:used_book_marketplace_app/screens/widget/profile_card_widget.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 
-class BuildSellerScreen extends StatelessWidget {
-  const BuildSellerScreen({
+class SellerProfileScreen extends StatelessWidget {
+  const SellerProfileScreen({
     super.key,
     required this.user,
     required this.authcontrollers,
@@ -119,12 +119,12 @@ class BuildSellerScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      profileCardWidget(
+                      ProfileCardWidget(
                         user: user,
                         title: 'Level',
                         value: user!.level.toString(),
                       ),
-                      profileCardWidget(
+                      ProfileCardWidget(
                         user: user,
                         title: 'Rating',
                         value: user!.rating.toString(),
@@ -133,9 +133,9 @@ class BuildSellerScreen extends StatelessWidget {
                         onTap: () {
                           Get.toNamed(AppRoutes.listingScreen);
                         },
-                        child: profileCardWidget(
+                        child: ProfileCardWidget(
                           user: user,
-                          title: 'Active \n Listings',
+                          title: 'Active \nListings',
                           value: user!.activeListings.toString(),
                         ),
                       ),

@@ -5,7 +5,7 @@ class Book {
   final String author;
   final String conditionLevel;
   final List<String> images;
-  final bool isApproved;
+  final String isApproved;
   final double price;
   final String status;
   final String description;
@@ -24,14 +24,14 @@ class Book {
     required this.sellerId,
     required this.title,
     required this.author,
-    this.conditionLevel = 'C', // Default: Good
+    this.conditionLevel = 'C',
     this.images = const [],
-    this.isApproved = false,
+    this.isApproved = 'pending',
     this.price = 0.0,
     this.status = 'available',
     this.description = '',
     this.category = 'Umum',
-    this.weight = 500, // Standar berat buku (gr)
+    this.weight = 500,
     this.stock = 1,
     this.isbn = '',
     this.rejectionNotes = '',
@@ -65,7 +65,7 @@ class Book {
     author: json['author'] as String? ?? 'Unknown Author',
     conditionLevel: json['conditionLevel'] as String? ?? 'C',
     images: List<String>.from(json['images'] ?? []),
-    isApproved: json['isApproved'] as bool? ?? false,
+    isApproved: json['isApproved'] as String? ?? 'pending',
     price: (json['price'] as num?)?.toDouble() ?? 0.0,
     status: json['status'] as String? ?? 'available',
     description: json['description'] as String? ?? '',

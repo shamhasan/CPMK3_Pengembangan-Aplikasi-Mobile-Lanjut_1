@@ -60,6 +60,7 @@ class AuthRepository {
           email: email,
           name: name,
           phoneNumber: '',
+          address: 'Indonesia',
           level: 0,
           activeListings: 0,
           rating: 0.0,
@@ -68,7 +69,14 @@ class AuthRepository {
           totalSales: 0,
         );
       } else if (role == "buyer") {
-        newUser = Buyer(id: uid, email: email, name: name);
+        newUser = Buyer(
+          id: uid,
+          email: email,
+          name: name,
+          phoneNumber: '',
+          address: '',
+          totalSales: 0,
+        );
       } else {
         newUser = Admin(id: uid, email: email, name: name);
       }

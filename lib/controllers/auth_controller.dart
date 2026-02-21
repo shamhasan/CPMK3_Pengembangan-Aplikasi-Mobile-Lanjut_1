@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -14,6 +15,9 @@ class AuthController extends GetxController {
 
   Rxn<AppUser> currentUser = Rxn<AppUser>();
   var role = "buyer".obs;
+
+  RxBool isLoading = false.obs;
+  Rxn<AppUser> bookOwner = Rxn<AppUser>();
 
   @override
   void onReady() async {
@@ -161,5 +165,19 @@ class AuthController extends GetxController {
     password.clear();
 
     Get.offAllNamed(AppRoutes.login);
+  }
+
+  Future<Either<String, AppUser>> getUserById(String userId) async {
+    try {
+      final user = await repository.getUser(userId);
+      if (user != null) {
+        bookOwner.value = user;
+        return Right(user);
+      } else {
+        return Left("User tidak ditemukan");
+      }
+    } catch (e) {
+      return Left(e.toString());
+    }
   }
 }
