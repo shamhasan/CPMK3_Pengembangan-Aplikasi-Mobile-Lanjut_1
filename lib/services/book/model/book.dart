@@ -41,8 +41,6 @@ class Book {
     DateTime? createdAt,
   }) : this.createdAt = createdAt ?? DateTime.now();
 
-  bool get isValidPhotoCount => images.length >= 4;
-
   String get conditionText {
     switch (conditionLevel) {
       case 'A':
@@ -81,6 +79,50 @@ class Book {
         ? (json['createdAt'] as dynamic).toDate()
         : DateTime.now(),
   );
+
+  Book copyWith({
+    String? id,
+    String? sellerId,
+    String? title,
+    String? author,
+    String? conditionLevel,
+    List<String>? images,
+    String? isApproved,
+    double? price,
+    String? status,
+    String? description,
+    String? category,
+    int? weight,
+    int? stock,
+    String? isbn,
+    String? rejectionNotes,
+    String? publisher,
+    int? yearPublished,
+    String? language,
+    DateTime? createdAt,
+  }) {
+    return Book(
+      id: id ?? this.id,
+      sellerId: sellerId ?? this.sellerId,
+      title: title ?? this.title,
+      author: author ?? this.author,
+      conditionLevel: conditionLevel ?? this.conditionLevel,
+      images: images ?? this.images,
+      isApproved: isApproved ?? this.isApproved,
+      price: price ?? this.price,
+      status: status ?? this.status,
+      description: description ?? this.description,
+      category: category ?? this.category,
+      weight: weight ?? this.weight,
+      stock: stock ?? this.stock,
+      isbn: isbn ?? this.isbn,
+      rejectionNotes: rejectionNotes ?? this.rejectionNotes,
+      publisher: publisher ?? this.publisher,
+      yearPublished: yearPublished ?? this.yearPublished,
+      language: language ?? this.language,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{

@@ -6,7 +6,6 @@ import 'package:cloudinary_api/uploader/cloudinary_uploader.dart';
 import 'package:cloudinary_url_gen/cloudinary.dart';
 import 'package:dartz/dartz.dart';
 import 'package:cloudinary_api/src/request/model/uploader_params.dart';
-import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';
 
 class BookRepository {
@@ -28,11 +27,28 @@ class BookRepository {
     }
   }
 
+  Future<Either<String, List<Book?>>> getVisibleBooks() async {
+    try {
+      QuerySnapshot querySnapshot = await _firestore
+          .collection('books')
+          .where("isApproved", isEqualTo: "approved")
+          .get();
+      List<Book> books = querySnapshot.docs
+          .map((doc) => Book.fromJson(doc.data() as Map<String, dynamic>))
+          .toList();
+      log("Berhasil mengambil ${books.length} buku yang terlihat.");
+      return right(books);
+    } catch (e) {
+      log("Error mengambil buku yang terlihat: $e");
+      return left('Gagal Mengambil Buku: $e');
+    }
+  }
+
   Future<Either<String, List>> getPendingBooks() async {
     try {
       final QuerySnapshot snapshot = await _firestore
           .collection("books")
-          .where("isApproved", isEqualTo: false)
+          .where("isApproved", isEqualTo: "pending")
           .get();
 
       final List<Book> pendingBooks = snapshot.docs

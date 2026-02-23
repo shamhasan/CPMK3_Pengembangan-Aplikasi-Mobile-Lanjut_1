@@ -12,7 +12,11 @@ class ApprovalIndicator extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
-          color: book.isApproved == "approved" ? Colors.green : Colors.red,
+          color: book.isApproved == "approved"
+              ? Colors.green
+              : book.isApproved == "pending"
+              ? Colors.orange
+              : Colors.red,
         ),
         borderRadius: BorderRadius.circular(15),
       ),
@@ -22,11 +26,17 @@ class ApprovalIndicator extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              book.isApproved == "approved" ? "Verified" : "Unverified",
+              book.isApproved == "approved"
+                  ? "Approved"
+                  : book.isApproved == "pending"
+                  ? "Pending"
+                  : "Rejected",
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: book.isApproved == "approved"
                     ? Colors.green
+                    : book.isApproved == "pending"
+                    ? Colors.orange
                     : Colors.red,
               ),
             ),
@@ -38,6 +48,8 @@ class ApprovalIndicator extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: book.isApproved == "approved"
                     ? Colors.green
+                    : book.isApproved == "pending"
+                    ? Colors.orangeAccent
                     : Colors.red,
               ),
             ),

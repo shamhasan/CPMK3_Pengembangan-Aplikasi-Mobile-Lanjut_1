@@ -157,6 +157,27 @@ class AuthRepository {
     }
   }
 
+  Future<Either<String, String>> phoneAndAddressVerify(
+    AppUser user,
+    String phoneNumber,
+    String address,
+  ) async {
+    try {
+      await _firestore.collection('users').doc(user.id).update({
+        'address': address,
+        'phoneNumber': phoneNumber,
+        'isPhoneVerified': true,
+      });
+
+      return const Right("Your data has been updated successfully.");
+    } catch (e) {
+      log("Error verify address: $e");
+      return const Left(
+        "An error occurred while saving your data. Please try again.",
+      );
+    }
+  }
+
   Future<void> updateSellerLevel(String uid) async {
     try {
       final doc = await _firestore.collection('users').doc(uid).get();

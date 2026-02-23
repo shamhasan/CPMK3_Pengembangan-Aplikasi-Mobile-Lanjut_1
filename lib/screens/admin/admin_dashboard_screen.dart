@@ -6,7 +6,6 @@ import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/screens/widget/book_list_tile.dart';
-import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -21,8 +20,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Listing")),
+      appBar: AppBar(
+        title: Text("Admin Dashboard"),
+        actions: [
+          IconButton(
+            onPressed: () async {
+              await bookController.getPendingBooks();
+            },
+            icon: Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
+        physics: BouncingScrollPhysics(),
         child: Obx(
           () => ListView.builder(
             itemCount: bookController.books.length,
@@ -61,12 +71,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             },
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.toNamed(AppRoutes.addBookScreen);
-        },
-        child: Icon(Icons.add),
       ),
     );
   }

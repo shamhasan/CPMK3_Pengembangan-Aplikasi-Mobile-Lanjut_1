@@ -17,6 +17,7 @@ class BookController extends GetxController {
   final AuthRepository authRepository = locator<AuthRepository>();
 
   RxList<Book?> books = <Book?>[].obs;
+  RxList<Book?> visibleBooks = <Book?>[].obs;
   RxMap<String, String> sellerNames = <String, String>{}.obs;
 
   RxList<Book?> pendingBooks = <Book?>[].obs;
@@ -44,6 +45,7 @@ class BookController extends GetxController {
     super.onInit();
     fetchBooks();
     getPendingBooks();
+    getVisibleBooks();
   }
 
   Future<void> fetchBooks() async {
@@ -78,6 +80,20 @@ class BookController extends GetxController {
       },
       (books) {
         pendingBooks.assignAll(books as List<Book?>);
+        return right(books);
+      },
+    );
+  }
+
+  Future<Either<String, List>> getVisibleBooks() async {
+    final result = await repository.getVisibleBooks();
+    return result.fold(
+      (failure) {
+        return left(failure);
+      },
+      (books) {
+        visibleBooks.assignAll(books);
+        log("Berhasil mengambil ${books.length} buku");
         return right(books);
       },
     );
@@ -151,24 +167,18 @@ class BookController extends GetxController {
       Book newBook = Book(
         id: '',
         sellerId: currentSellerId,
-        title: title.text.isEmpty ? "titleeee" : title.text,
-        author: author.text.isEmpty ? "authorrrr" : author.text,
+        title: title.text,
+        author: author.text,
         price: double.tryParse(price.text) ?? 0.0,
-        description: description.text.isEmpty
-            ? "descriptionnnn"
-            : description.text,
+        description: description.text,
         weight: int.tryParse(weight.text) ?? 500,
         stock: int.tryParse(stock.text) ?? 1,
         publisher: publisher.text.isEmpty ? '-' : publisher.text,
         yearPublished: int.tryParse(yearPublished.text) ?? DateTime.now().year,
-        isbn: isbn.text.isEmpty ? "isbnnnn" : isbn.text,
+        isbn: isbn.text,
         conditionLevel: selectedConditionLevel.value,
         category: selectedCategory.value,
         images: uploadedUrls,
-        isApproved: "pending",
-        status: 'available',
-        createdAt: DateTime.now(),
-        language: 'Indonesia',
       );
 
       await repository.storeBook(newBook);

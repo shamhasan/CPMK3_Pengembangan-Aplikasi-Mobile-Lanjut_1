@@ -8,11 +8,16 @@ class Order {
 
   final double bookPrice;
   final double adminFee;
-  final int discount;
+  final double discountPercentage;
   final String? voucherCode;
+  final String paymentMethod;
 
   final String bookTitle;
-  final List<String> bookImage;
+  final String bookCover;
+
+  final String buyerName;
+  final String buyerPhone;
+  final String buyerAddress;
 
   Order({
     required this.id,
@@ -23,14 +28,18 @@ class Order {
     required this.status,
     required this.bookPrice,
     required this.adminFee,
-    this.discount = 0,
+    required this.discountPercentage,
     this.voucherCode,
+    required this.paymentMethod,
     required this.bookTitle,
-    required this.bookImage,
+    required this.bookCover,
+    required this.buyerName,
+    required this.buyerPhone,
+    required this.buyerAddress,
   });
 
   double get totalPrice {
-    double discountNominal = bookPrice * (discount / 100);
+    double discountNominal = bookPrice * (discountPercentage / 100);
     return (bookPrice - discountNominal) + adminFee;
   }
 
@@ -41,12 +50,16 @@ class Order {
     sellerId: json['seller_id'] ?? "",
     timestamps: DateTime.parse(json['timestamps']),
     status: json['status'] ?? "",
-    bookPrice: json['book_price'] ?? 0,
-    adminFee: json['admin_fee'] ?? 0,
-    discount: json['discount'] ?? 0,
+    bookPrice: json['book_price']?.toDouble() ?? 0.0,
+    adminFee: json['admin_fee']?.toDouble() ?? 0.0,
+    discountPercentage: json['discount_percentage']?.toDouble() ?? 0.0,
     voucherCode: json['voucher_code'] ?? "",
-    bookTitle: json['book_title'],
-    bookImage: List<String>.from(json['book_image'] ?? []),
+    paymentMethod: json['payment_method'] ?? "",
+    bookTitle: json['book_title'] ?? "",
+    bookCover: json['book_cover'] ?? "",
+    buyerName: json['buyer_name'] ?? "",
+    buyerPhone: json['buyer_phone'] ?? "",
+    buyerAddress: json['buyer_address'] ?? "",
   );
 
   Map<String, dynamic> toJson() => {
@@ -58,10 +71,14 @@ class Order {
     "status": status,
     "book_price": bookPrice,
     "admin_fee": adminFee,
-    "discount": discount,
+    "discount_percentage": discountPercentage,
     "voucher_code": voucherCode,
+    "payment_method": paymentMethod,
     "total_price": totalPrice,
     "book_title": bookTitle,
-    "book_image": bookImage,
+    "book_cover": bookCover,
+    "buyer_name": buyerName,
+    "buyer_phone": buyerPhone,
+    "buyer_address": buyerAddress,
   };
 }

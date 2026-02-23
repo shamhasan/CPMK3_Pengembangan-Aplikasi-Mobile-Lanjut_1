@@ -32,7 +32,8 @@ class AuthController extends GetxController {
   final password = TextEditingController();
   final name = TextEditingController();
   final phoneNumber = TextEditingController();
-  final otpController = TextEditingController();
+
+  final address = TextEditingController();
   String? userId;
 
   Future<void> getCurrentUser() async {
@@ -130,7 +131,7 @@ class AuthController extends GetxController {
   }
 
   Future<void> updateSellerLevel() async {
-    if (currentUser.value != null) {
+    if (currentUser.value != null && currentUser.value is Seller) {
       await repository.updateSellerLevel(currentUser.value!.id);
       await getCurrentUser();
     }
@@ -175,6 +176,72 @@ class AuthController extends GetxController {
         return Right(user);
       } else {
         return Left("User tidak ditemukan");
+      }
+    } catch (e) {
+      return Left(e.toString());
+    }
+  }
+
+  Future<void> phoneAndAddressVerify(String phoneNumber, String address) async {
+    if (phoneNumber.isEmpty || phoneNumber.length < 8) {
+      Get.snackbar("Warning", "Masukkan nomor telepon yang valid!");
+      return;
+    }
+
+    if (address.isEmpty) {
+      Get.snackbar("Warning", "Masukkan alamat yang valid!");
+      return;
+    }
+
+    final user = currentUser.value;
+
+    if (user is Buyer && user != null) {
+      final result = await repository.phoneAndAddressVerify(
+        user,
+        phoneNumber,
+        address,
+      );
+
+      result.fold(
+        (errorMessage) {
+          Get.snackbar(
+            "Failed",
+            errorMessage,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Get.theme.colorScheme.error,
+            colorText: Get.theme.colorScheme.onError,
+          );
+        },
+        (successMessage) async {
+          user.address = address;
+          user.phoneNumber = phoneNumber;
+          currentUser.refresh();
+
+          Get.snackbar(
+            "Sukses",
+            successMessage,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        },
+      );
+      log("Terupdate : ${user.address} & ${user.phoneNumber}");
+    } else {
+      Get.snackbar("Warning", "User tidak ditemukan");
+    }
+  }
+
+  Future<Either<String, String>> getBuyerPhoneAndAddres() async {
+    try {
+      final user = currentUser.value;
+      if (user is Buyer) {
+        if (user.phoneNumber.isEmpty || user.address.isEmpty) {
+          return Left("User tidak memiliki nomor telepon atau alamat");
+        } else if (user.phoneNumber.isNotEmpty && user.address.isNotEmpty) {
+          return Right("User memiliki nomor telepon dan alamat");
+        }
+        return Left("User tidak memiliki nomor telepon atau alamat");
+      } else {
+        return Left("User tidak memiliki nomor telepon atau alamat");
       }
     } catch (e) {
       return Left(e.toString());

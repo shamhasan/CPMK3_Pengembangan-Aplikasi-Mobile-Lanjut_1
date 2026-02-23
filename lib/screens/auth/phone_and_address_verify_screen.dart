@@ -7,14 +7,9 @@ import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_text_field.dart';
 
-class PhoneVerifyScreen extends StatefulWidget {
-  const PhoneVerifyScreen({super.key});
+class PhoneAndAddressVerifyScreen extends StatelessWidget {
+  PhoneAndAddressVerifyScreen({super.key});
 
-  @override
-  State<PhoneVerifyScreen> createState() => _PhoneVerifyScreenState();
-}
-
-class _PhoneVerifyScreenState extends State<PhoneVerifyScreen> {
   final AuthController _authController = Get.find<AuthController>();
 
   @override
@@ -47,20 +42,29 @@ class _PhoneVerifyScreenState extends State<PhoneVerifyScreen> {
                       typeKeyboard: TextInputType.phone,
                       prefixText: "+62 ",
                     ),
+                    CustomTextField(
+                      labelText: "Address",
+                      hintText: "Enter yout address here..",
+                      prefixIcon: Icon(Icons.home),
+                      controller: _authController.address,
+                      typeKeyboard: TextInputType.text,
+                    ),
                     SizedBox(height: 20),
                     CustomOutlinedButton(
                       height: 40,
                       width: double.infinity,
-                      title: "Send OTP Code",
-                      onPressed: () {
+                      title: "Submit",
+                      onPressed: () async {
                         log(
-                          "Send OTP Code button pressed: ${_authController.phoneNumber.text}",
+                          "Submit button pressed: ${_authController.phoneNumber.text}",
                         );
 
-                        _authController.phoneVerify(
-                          _authController.currentUser.value!,
+                        _authController.phoneAndAddressVerify(
                           _authController.phoneNumber.text,
+                          _authController.address.text,
                         );
+                        await _authController.getBuyerPhoneAndAddres();
+                        Get.back();
                       },
                     ),
                   ],

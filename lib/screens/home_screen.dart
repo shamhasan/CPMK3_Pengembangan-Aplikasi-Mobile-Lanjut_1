@@ -3,13 +3,18 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/components/card/home_screen_card_builder.dart';
+import 'package:used_book_marketplace_app/controllers/admin_controller.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
+import 'package:used_book_marketplace_app/controllers/order_controller.dart';
+import 'package:used_book_marketplace_app/routes/app_routes.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
   final bookController = Get.put(BookController());
+  final adminController = Get.put(AdminController());
   final authController = Get.find<AuthController>();
+  final orderController = Get.put(OrderController());
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +37,22 @@ class HomeScreen extends StatelessWidget {
             IconButton(icon: Icon(Icons.search), onPressed: () {}),
             IconButton(
               icon: Icon(Icons.shopping_cart_outlined),
-              onPressed: () {},
+              onPressed: () {
+                Get.toNamed(AppRoutes.cart);
+              },
             ),
           ],
         ),
-        body: SingleChildScrollView(child: _buildContent(context)),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            await bookController.getVisibleBooks();
+          },
+          child: SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            physics: BouncingScrollPhysics(),
+            child: _buildContent(context),
+          ),
+        ),
       ),
     );
   }

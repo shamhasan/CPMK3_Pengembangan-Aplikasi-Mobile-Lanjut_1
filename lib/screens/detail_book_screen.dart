@@ -1,11 +1,14 @@
-// import 'package:carousel_slider/carousel_slider.dart';
+import 'dart:developer';
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:used_book_marketplace_app/controllers/admin_controller.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
+import 'package:used_book_marketplace_app/controllers/order_controller.dart';
+import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';
-import 'package:used_book_marketplace_app/utils/time_utils.dart';
 
 class DetailBookScreen extends StatefulWidget {
   const DetailBookScreen({super.key});
@@ -17,11 +20,15 @@ class DetailBookScreen extends StatefulWidget {
 class _DetailBookScreenState extends State<DetailBookScreen> {
   @override
   Widget build(BuildContext context) {
+    final adminController = Get.find<AdminController>();
+    final orderController = Get.find<OrderController>();
     final book = Get.arguments["book"] as Book;
     final authController = Get.find<AuthController>();
     final owner = authController.bookOwner.value;
     final seller = owner as Seller;
+    final buyer = authController.currentUser.value! as Buyer;
     return Scaffold(
+      backgroundColor: Colors.white,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -30,6 +37,18 @@ class _DetailBookScreenState extends State<DetailBookScreen> {
           onPressed: () => Get.back(),
           icon: Icon(Icons.arrow_back, color: Colors.white),
         ),
+        actions: [
+          authController.currentUser.value is Buyer
+              ? IconButton(
+                  onPressed: () {
+                    log(
+                      "${book.id} added to ${authController.currentUser.value!.name} favorite",
+                    );
+                  },
+                  icon: Icon(Icons.favorite_border, color: Colors.white),
+                )
+              : SizedBox(),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -126,29 +145,43 @@ class _DetailBookScreenState extends State<DetailBookScreen> {
                   SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Icon(Icons.label_outline),
+                      Text(
+                        "Price: ",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
                       SizedBox(width: 8),
                       Text(
                         "Rp." + book.price.toString(),
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 8),
+                  SizedBox(height: 4),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Icon(Icons.timer_outlined),
-                      SizedBox(width: 8),
                       Text(
-                        TimeUtils.getTimeAgo(book.createdAt),
+                        "Condition: ",
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        "${book.conditionText} (${book.conditionLevel})",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
@@ -161,40 +194,94 @@ class _DetailBookScreenState extends State<DetailBookScreen> {
                   SizedBox(height: 4),
                   Text(book.description),
                   SizedBox(height: 16),
-                  Text(
-                    "Condition",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 4),
-                  Text(book.conditionLevel),
                 ],
               ),
             ),
           ],
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(16),
-            topRight: Radius.circular(16),
-          ),
-        ),
-        padding: EdgeInsets.all(8),
-        child: Row(
-          children: [
-            Expanded(
-              child: ElevatedButton(onPressed: () {}, child: Text("Approved")),
-            ),
-            SizedBox(width: 16),
-            Container(
-              width: 100,
-              child: ElevatedButton(onPressed: () {}, child: Text("Reject")),
-            ),
-          ],
-        ),
-      ),
+      bottomNavigationBar: authController.currentUser.value!.role == "admin"
+          ? book.isApproved == "pending"
+                ? Container(
+                    decoration: BoxDecoration(
+                      color: Colors.blue[50],
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(16),
+                        topRight: Radius.circular(16),
+                      ),
+                    ),
+                    padding: EdgeInsets.all(8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              adminController.approvedBook(book.id);
+                            },
+                            child: Text("Approved"),
+                          ),
+                        ),
+                        SizedBox(width: 16),
+                        Container(
+                          width: 100,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              adminController.rejectBook(
+                                book.id,
+                                adminController.reasonController.text,
+                              );
+                            },
+                            child: Text("Reject"),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : null
+          : authController.currentUser.value!.role == "buyer"
+          ? Container(
+              decoration: BoxDecoration(
+                color: Colors.blue[50],
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  topRight: Radius.circular(16),
+                ),
+              ),
+              padding: EdgeInsets.all(8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final result = await orderController.storeOrder(
+                          book,
+                          buyer,
+                        );
+                        result.fold(
+                          (l) => Get.snackbar("Gagal", l),
+                          (order) => Get.toNamed(AppRoutes.checkout),
+                        );
+                      },
+                      child: Text("Buy Now"),
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Container(
+                    width: 100,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        orderController.storeOrder(book, buyer);
+                        log(
+                          "${book.title} added to ${authController.currentUser.value!.name} cart",
+                        );
+                      },
+                      child: Icon(Icons.shopping_cart),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : null,
     );
   }
 }

@@ -1,0 +1,16 @@
+enum OrderStatus { pending, success, failed }
+
+enum PaymentMethod { cash, qris, ewallet }
+
+class PaymentMethodHelper {
+  static String getName(PaymentMethod method) {
+    switch (method) {
+      case PaymentMethod.cash:
+        return "Cash";
+      case PaymentMethod.qris:
+        return "QRIS";
+      case PaymentMethod.ewallet:
+        return "E-Wallet";
+    }
+  }
+}

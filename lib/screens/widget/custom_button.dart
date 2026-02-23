@@ -9,15 +9,15 @@ class CustomOutlinedButton extends StatelessWidget {
 
   const CustomOutlinedButton({
     super.key,
-    required this.height,
-    required this.width,
+    this.height = 45,
+    this.width = double.infinity,
     required this.title,
     this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: width,
       height: height,
       child: OutlinedButton(

@@ -1,8 +1,11 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:used_book_marketplace_app/components/card/card_body_item.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
+import 'package:used_book_marketplace_app/routes/app_routes.dart';
 
 class HomeScreenCardBuilder extends StatelessWidget {
   const HomeScreenCardBuilder({
@@ -16,6 +19,15 @@ class HomeScreenCardBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var visibleBooks = bookController.visibleBooks;
+
+    if (visibleBooks.isEmpty) {
+      return SizedBox(
+        height: MediaQuery.of(context).size.height * 0.5,
+        child: Center(child: Text("Buku tidak ditemukan")),
+      );
+    }
+
     return GridView.builder(
       shrinkWrap: true,
       physics: NeverScrollableScrollPhysics(),
@@ -25,13 +37,14 @@ class HomeScreenCardBuilder extends StatelessWidget {
         crossAxisSpacing: 8,
         childAspectRatio: 0.65,
       ),
-      itemCount: bookController.books.length,
+      itemCount: visibleBooks.length,
       itemBuilder: (context, index) {
-        final book = bookController.books[index];
-        if (book == null) return const SizedBox();
+        final book = visibleBooks[index];
         return GestureDetector(
-          onTap: () {
-            log("Get.toNamed(DetailScreen/${book.id})");
+          onTap: () async {
+            await authController.getUserById(book!.sellerId);
+            Get.toNamed(AppRoutes.detailBookScreen, arguments: {'book': book});
+            log("Get.toNamed(DetailScreen/${book!.id})");
           },
           child: CardBodyItem(
             bookController: bookController,

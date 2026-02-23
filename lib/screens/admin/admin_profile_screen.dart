@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
@@ -15,6 +13,7 @@ class AdminProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
     final bookController = Get.find<BookController>();
+
     return Scaffold(
       backgroundColor: Colors.blue,
       appBar: AppBar(
@@ -57,10 +56,12 @@ class AdminProfileScreen extends StatelessWidget {
                     onTap: () {
                       Get.toNamed(AppRoutes.adminDashboardScreen);
                     },
-                    child: ProfileCardWidget(
-                      user: null,
-                      title: 'Book to Review',
-                      value: bookController.pendingBooks.length.toString(),
+                    child: Obx(
+                      () => ProfileCardWidget(
+                        user: null,
+                        title: 'Book to Review',
+                        value: bookController.pendingBooks.length.toString(),
+                      ),
                     ),
                   ),
                   Expanded(child: Container()),
