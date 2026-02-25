@@ -28,7 +28,7 @@ class Book {
     required this.author,
     this.conditionLevel = 'C',
     this.images = const [],
-    this.isApproved = 'approved',
+    this.isApproved = 'pending',
     this.price = 0.0,
     this.status = "available",
     this.description = '',
