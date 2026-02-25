@@ -45,7 +45,7 @@ class CardBodyItem extends StatelessWidget {
                 child: Image.network(book!.images[0], fit: BoxFit.cover),
               ),
             ),
-            CardTextContent(book: book),
+            CardTextContent(book: book, bookController: bookController),
           ],
         ),
       ),

@@ -1,3 +1,5 @@
+import 'package:used_book_marketplace_app/const/app_constant.dart';
+
 class Book {
   final String id;
   final String sellerId;
@@ -26,9 +28,9 @@ class Book {
     required this.author,
     this.conditionLevel = 'C',
     this.images = const [],
-    this.isApproved = 'pending',
+    this.isApproved = 'approved',
     this.price = 0.0,
-    this.status = 'available',
+    this.status = "available",
     this.description = '',
     this.category = 'Umum',
     this.weight = 500,

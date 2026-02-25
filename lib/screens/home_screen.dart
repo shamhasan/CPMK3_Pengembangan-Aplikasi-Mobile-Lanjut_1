@@ -6,6 +6,7 @@ import 'package:used_book_marketplace_app/components/card/home_screen_card_build
 import 'package:used_book_marketplace_app/controllers/admin_controller.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
+import 'package:used_book_marketplace_app/controllers/initial_controller.dart';
 import 'package:used_book_marketplace_app/controllers/order_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
 
@@ -15,6 +16,7 @@ class HomeScreen extends StatelessWidget {
   final adminController = Get.put(AdminController());
   final authController = Get.find<AuthController>();
   final orderController = Get.put(OrderController());
+  final initialController = Get.put(InitialController());
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +36,18 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           actions: [
-            IconButton(icon: Icon(Icons.search), onPressed: () {}),
+            IconButton(
+              icon: Icon(Icons.search),
+              onPressed: () {
+                Get.toNamed(AppRoutes.search);
+              },
+            ),
             IconButton(
               icon: Icon(Icons.shopping_cart_outlined),
-              onPressed: () {
+              onPressed: () async {
+                await orderController.getCartItems(
+                  authController.currentUser.value!.id,
+                );
                 Get.toNamed(AppRoutes.cart);
               },
             ),
@@ -45,7 +55,7 @@ class HomeScreen extends StatelessWidget {
         ),
         body: RefreshIndicator(
           onRefresh: () async {
-            await bookController.getVisibleBooks();
+            initialController.onInit();
           },
           child: SingleChildScrollView(
             scrollDirection: Axis.vertical,
@@ -117,13 +127,14 @@ class HomeScreen extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Obx(() {
-            if (bookController.isLoading.value) {
+            if (authController.isLoading.value) {
               return const Center(child: CircularProgressIndicator());
+            } else {
+              return HomeScreenCardBuilder(
+                bookController: bookController,
+                authController: authController,
+              );
             }
-            return HomeScreenCardBuilder(
-              bookController: bookController,
-              authController: authController,
-            );
           }),
         ],
       ),

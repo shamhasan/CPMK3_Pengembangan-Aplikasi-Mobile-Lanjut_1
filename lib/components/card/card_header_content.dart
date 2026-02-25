@@ -50,9 +50,8 @@ class CardHeaderContent extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 4),
-                    if (authController.currentUser.value?.role is Seller)
-                      if ((authController.currentUser.value?.role as Seller)
-                              .level >=
+                    if (authController.currentUser.value is Seller)
+                      if ((authController.currentUser.value as Seller).level >=
                           2)
                         Icon(Icons.verified, color: Colors.blue),
                   ],

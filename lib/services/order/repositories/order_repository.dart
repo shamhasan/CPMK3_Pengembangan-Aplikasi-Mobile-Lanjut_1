@@ -1,98 +1,67 @@
-import 'dart:developer';
-
-import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import 'package:dartz/dartz.dart' hide Order;
+import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
+import 'package:used_book_marketplace_app/services/book/model/book.dart';
+import 'package:used_book_marketplace_app/services/order/datasources.dart/order_data_source.dart';
 import 'package:used_book_marketplace_app/services/order/model/order.dart';
 
 class OrderRepository {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final OrderDataSource _dataSource = OrderDataSource();
 
   Future<Either<String, List<Order>>> getAllOrders(String userId) async {
-    try {
-      QuerySnapshot querySnapshot = await _firestore
-          .collection('orders')
-          .where('buyer_id', isEqualTo: userId)
-          .get();
-      List<Order> orders = querySnapshot.docs
-          .map((doc) => Order.fromJson(doc.data() as Map<String, dynamic>))
-          .toList();
-      return right(orders);
-    } catch (e) {
-      return left('Gagal Mengambil Pesanan: $e');
-    }
+    return await _dataSource.getAllOrders(userId);
   }
 
-  Future<Either<String, Order>> storeOrder(Order newOrder) async {
-    try {
-      DocumentReference docRef = _firestore.collection('orders').doc();
-      Map<String, dynamic> orderData = newOrder.toJson();
-      orderData['id'] = docRef.id;
-      await docRef.set(orderData);
-      return right(Order.fromJson(orderData));
-    } catch (e) {
-      return left('Gagal Menyimpan Pesanan: $e');
-    }
+  Future<Either<String, Order>> storeOrder(Book book, Buyer buyer) async {
+    return await _dataSource.storeOrder(book, buyer);
+  }
+
+  Future<Either<String, List<Order>>> getBuyerOrders(String userId) async {
+    return await _dataSource.getBuyerOrders(userId);
+  }
+
+  Future<Either<String, List<Order>>> getSellerOrders(String userId) async {
+    return await _dataSource.getSellerOrders(userId);
   }
 
   Future<Either<String, String>> checkOutOrder(
     String orderId,
     String bookId,
     String paymentMethod,
+    String sellerId,
   ) async {
-    log("orderId yang dikirim: '$orderId'");
-    log("bookId yang dikirim: '$bookId'");
-    try {
-      await _firestore.runTransaction((transaction) async {
-        final bookRef = _firestore.collection("books").doc(bookId);
-        final orderRef = _firestore.collection("orders").doc(orderId);
-
-        final bookSnap = await transaction.get(bookRef);
-
-        if (!bookSnap.exists) {
-          return left("Buku tidak ditemukan");
-        }
-
-        final currentStock = bookSnap.data()?['stock'] as int;
-
-        if (currentStock <= 0) {
-          return left("Stock buku tidak mencukupi");
-        }
-
-        Map<String, dynamic> orderData = {
-          'status': 'checkout',
-          'payment_method': paymentMethod,
-        };
-
-        transaction.update(orderRef, orderData);
-        transaction.update(bookRef, {'stock': currentStock - 1});
-        if (currentStock - 1 == 0) {
-          transaction.update(bookRef, {'status': 'sold'});
-        }
-      });
-      return right('Pesanan berhasil dicheckout');
-    } catch (e) {
-      log(e.toString());
-      return left('Gagal Mengupdate Pesanan: $e');
-    }
+    return await _dataSource.checkOutOrder(
+      orderId,
+      bookId,
+      paymentMethod,
+      sellerId,
+    );
   }
 
-  Future<Either<String, String>> cancelOrder(String orderId) async {
-    try {
-      await _firestore.collection('orders').doc(orderId).update({
-        'status': 'cancel',
-      });
-      return right('Pesanan berhasil dibatalkan');
-    } catch (e) {
-      return left('Gagal Mengupdate Pesanan: $e');
-    }
+  Future<Either<String, List<Order>>> getCartItems(String userId) async {
+    return await _dataSource.getCartItems(userId);
+  }
+
+  Future<Either<String, String>> updateOrderStatus(
+    String orderId,
+    String status,
+  ) async {
+    return await _dataSource.updateOrderStatus(orderId, status);
+  }
+
+  Future<Either<String, String>> cancelOrder(
+    String orderId,
+    String bookId,
+  ) async {
+    return await _dataSource.cancelOrder(orderId, bookId);
   }
 
   Future<Either<String, void>> deleteOrder(String orderId) async {
-    try {
-      await _firestore.collection('orders').doc(orderId).delete();
-      return right(null);
-    } catch (e) {
-      return left('Gagal Menghapus Pesanan: $e');
-    }
+    return await _dataSource.deleteOrder(orderId);
+  }
+
+  Future<Either<String, Map<String, dynamic>>> getOrderDetail(
+    String bookId,
+  ) async {
+    return await _dataSource.getOrderDetail(bookId);
   }
 }

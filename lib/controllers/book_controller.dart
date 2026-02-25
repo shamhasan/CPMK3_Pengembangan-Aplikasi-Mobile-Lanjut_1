@@ -1,11 +1,14 @@
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
+import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 import 'package:used_book_marketplace_app/services/auth/repositories/auth_repository.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';
 import 'package:used_book_marketplace_app/services/book/repositories/book_repository.dart';
@@ -19,8 +22,11 @@ class BookController extends GetxController {
   RxList<Book?> books = <Book?>[].obs;
   RxList<Book?> visibleBooks = <Book?>[].obs;
   RxMap<String, String> sellerNames = <String, String>{}.obs;
+  RxList<Book?> ownBooks = <Book?>[].obs;
+  RxList<Book?> wishListBooks = <Book?>[].obs;
 
   RxList<Book?> pendingBooks = <Book?>[].obs;
+  RxList<String> wishlistedIds = <String>[].obs;
 
   final title = TextEditingController();
   final author = TextEditingController();
@@ -31,6 +37,9 @@ class BookController extends GetxController {
   final publisher = TextEditingController();
   final yearPublished = TextEditingController();
   final isbn = TextEditingController();
+
+  final searchController = TextEditingController();
+  RxList<Book?> searchedBooks = <Book?>[].obs;
 
   final ImagePicker imagePicker = ImagePicker();
 
@@ -46,6 +55,52 @@ class BookController extends GetxController {
     fetchBooks();
     getPendingBooks();
     getVisibleBooks();
+    fetchOwnBooks(authRepository.currentUser!.uid);
+    _initWishlist();
+  }
+
+  void _initWishlist() {
+    final authController = Get.find<AuthController>();
+
+    everAll([wishlistedIds, books], (_) {
+      wishListBooks.assignAll(
+        books.where((b) => b != null && wishlistedIds.contains(b.id)).toList(),
+      );
+    });
+
+    ever(authController.currentUser, (user) {
+      if (user is Buyer) {
+        wishlistedIds.assignAll(user.wishlist);
+      } else {
+        wishlistedIds.clear();
+      }
+    });
+
+    final user = authController.currentUser.value;
+    if (user is Buyer) {
+      wishlistedIds.assignAll(user.wishlist);
+    }
+
+    log("Wishlisted IDs: ${wishlistedIds}");
+  }
+
+  Future<void> searchBooks() async {
+    if (searchController.text.isEmpty) {
+      searchedBooks.clear();
+      return;
+    }
+    isLoading.value = true;
+    final result = await repository.searchBooks(searchController.text);
+    result.fold(
+      (failure) {
+        log("Error searching books: $failure");
+        isLoading.value = false;
+      },
+      (books) {
+        searchedBooks.assignAll(books);
+        isLoading.value = false;
+      },
+    );
   }
 
   Future<void> fetchBooks() async {
@@ -61,13 +116,40 @@ class BookController extends GetxController {
     }
   }
 
+  Future<Either<String, List>> fetchOwnBooks(String sellerId) async {
+    try {
+      isLoading.value = true;
+      final result = await repository.getOwnBooks(sellerId);
+      return result.fold(
+        (failure) {
+          return left(failure);
+        },
+        (books) async {
+          ownBooks.assignAll(books as List<Book?>);
+          await fetchSellerNames(books);
+          return right(books);
+        },
+      );
+    } catch (e) {
+      log("Error fetching books: $e");
+      return left("Gagal mengambil buku");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   Future<void> fetchSellerNames(List<Book?> books) async {
     for (var book in books) {
       if (book != null && !sellerNames.containsKey(book.sellerId)) {
         final user = await authRepository.getUser(book.sellerId);
-        if (user != null) {
-          sellerNames[book.sellerId] = user.name;
-        }
+        user.fold(
+          (error) {
+            log("Error fetching seller name: $error");
+          },
+          (user) {
+            sellerNames[book.sellerId] = user!.name;
+          },
+        );
       }
     }
   }
@@ -135,6 +217,74 @@ class BookController extends GetxController {
     return await repository.getBookByTitle(title);
   }
 
+  Future<void> addWishList(String bookId) async {
+    try {
+      if (wishlistedIds.contains(bookId)) {
+        wishlistedIds.remove(bookId);
+      } else {
+        wishlistedIds.add(bookId);
+      }
+
+      String currentUserId = authRepository.currentUser!.uid;
+      final result = await repository.addWishList(currentUserId, bookId);
+
+      result.fold(
+        (failure) {
+          if (wishlistedIds.contains(bookId)) {
+            wishlistedIds.remove(bookId);
+          } else {
+            wishlistedIds.add(bookId);
+          }
+          Get.snackbar("Gagal", failure);
+        },
+        (r) {
+          final authController = Get.find<AuthController>();
+          final user = authController.currentUser.value;
+          if (user is Buyer) {
+            user.wishlist = List<String>.from(wishlistedIds);
+            authController.currentUser.refresh();
+          }
+
+          Get.snackbar(
+            "Sukses",
+            wishlistedIds.contains(bookId)
+                ? "Buku berhasil ditambahkan ke wishlist"
+                : "Buku berhasil dihapus dari wishlist",
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+            duration: const Duration(seconds: 1),
+          );
+        },
+      );
+    } catch (e) {
+      log("Error addWishList: $e");
+      if (wishlistedIds.contains(bookId)) {
+        wishlistedIds.remove(bookId);
+      } else {
+        wishlistedIds.add(bookId);
+      }
+    }
+  }
+
+  Future<Either<String, bool>> isWishlist(String bookId) async {
+    try {
+      String currentUserId = authRepository.currentUser!.uid;
+      final result = await repository.isWishlist(currentUserId, bookId);
+      return result.fold(
+        (failure) {
+          return left(failure);
+        },
+        (r) {
+          return right(r);
+        },
+      );
+    } catch (e) {
+      log("Error isWishlist: $e");
+      return left("Gagal mengecek wishlist");
+    }
+  }
+
   Future<void> storeBook() async {
     if (images.length < 4) {
       Get.snackbar("Gagal", "Minimal harus upload 4 foto.");
@@ -182,6 +332,8 @@ class BookController extends GetxController {
       );
 
       await repository.storeBook(newBook);
+
+      await fetchOwnBooks(authRepository.currentUser!.uid);
 
       Get.back();
       Get.snackbar(

@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
+import 'package:used_book_marketplace_app/controllers/notification_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
 import 'package:used_book_marketplace_app/screens/widget/profile_card_widget.dart';
@@ -12,10 +13,12 @@ class SellerProfileScreen extends StatelessWidget {
     super.key,
     required this.user,
     required this.authcontrollers,
+    required this.notificationController,
   });
 
   final Seller? user;
   final AuthController authcontrollers;
+  final NotificationController notificationController;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +32,13 @@ class SellerProfileScreen extends StatelessWidget {
               log("Refresh");
             },
             icon: Icon(Icons.refresh),
+          ),
+          IconButton(
+            onPressed: () {
+              Get.toNamed(AppRoutes.notificationScreen);
+              notificationController.getNotifications(user!.id);
+            },
+            icon: Icon(Icons.notifications),
           ),
         ],
         title: Text("Profile", style: TextStyle(fontWeight: FontWeight.bold)),
@@ -104,8 +114,13 @@ class SellerProfileScreen extends StatelessWidget {
                   Text(user!.email),
                   SizedBox(height: 5),
                   if (user!.isPhoneVerified) ...[
-                    Text("Phone: ${user!.phoneNumber}"),
-                    SizedBox(height: 5),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(user!.phoneNumber),
+                        Text(user!.address, overflow: TextOverflow.fade),
+                      ],
+                    ),
                   ] else ...[
                     OutlinedButton(
                       onPressed: () {

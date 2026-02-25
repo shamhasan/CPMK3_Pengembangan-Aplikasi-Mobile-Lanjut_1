@@ -1,4 +1,6 @@
-enum OrderStatus { pending, success, failed }
+enum OrderStatus { pending, processing, shipped, completed, failed, cancelled }
+
+enum BookStatus { available, reserved }
 
 enum PaymentMethod { cash, qris, ewallet }
 

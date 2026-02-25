@@ -36,41 +36,41 @@ class _AddBookScreenState extends State<AddBookScreen> {
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
-          Container(
-            height: 200,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.blue, width: 2),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: _bookController.images.isNotEmpty
-                ? GridView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _bookController.images.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                    ),
-                    itemBuilder: (context, index) {
-                      return GestureDetector(
-                        onTap: () {
-                          _bookController.removeImage(index);
-                        },
-                        child: Image.file(_bookController.images[index]),
-                      );
-                    },
-                  )
-                : GestureDetector(
-                    onTap: () {
-                      _bookController.pickImages();
-                    },
-                    child: Column(
+          GestureDetector(
+            onTap: () {
+              _bookController.pickImages();
+            },
+            child: Container(
+              height: 200,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.blue, width: 2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: _bookController.images.isNotEmpty
+                  ? GridView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _bookController.images.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                      ),
+                      itemBuilder: (context, index) {
+                        return GestureDetector(
+                          onTap: () {
+                            _bookController.removeImage(index);
+                          },
+                          child: Image.file(_bookController.images[index]),
+                        );
+                      },
+                    )
+                  : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.add, size: 50),
                         Text("Add Images (min 4 photos)"),
                       ],
                     ),
-                  ),
+            ),
           ),
           SizedBox(height: 10),
           CustomTextField(

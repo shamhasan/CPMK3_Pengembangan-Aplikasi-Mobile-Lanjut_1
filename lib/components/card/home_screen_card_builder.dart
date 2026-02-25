@@ -1,7 +1,6 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:used_book_marketplace_app/components/card/card_body_item.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
@@ -44,7 +43,7 @@ class HomeScreenCardBuilder extends StatelessWidget {
           onTap: () async {
             await authController.getUserById(book!.sellerId);
             Get.toNamed(AppRoutes.detailBookScreen, arguments: {'book': book});
-            log("Get.toNamed(DetailScreen/${book!.id})");
+            log("Get.toNamed(DetailScreen/${book.id})");
           },
           child: CardBodyItem(
             bookController: bookController,

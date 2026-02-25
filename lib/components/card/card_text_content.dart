@@ -1,11 +1,18 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:get/get_state_manager/get_state_manager.dart';
+import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';
 
 class CardTextContent extends StatelessWidget {
-  const CardTextContent({super.key, required this.book});
+  const CardTextContent({
+    super.key,
+    required this.book,
+    required this.bookController,
+  });
 
   final Book? book;
+  final BookController bookController;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +24,8 @@ class CardTextContent extends StatelessWidget {
         children: [
           Text(
             book!.title,
+            overflow: TextOverflow.fade,
+            maxLines: 2,
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           Text(book!.author, style: TextStyle(fontSize: 16)),
@@ -41,12 +50,19 @@ class CardTextContent extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12),
-          GestureDetector(
-            onTap: () {
-              log("${book!.title} clicked");
-            },
-            child: Icon(Icons.favorite_border_outlined),
-          ),
+          Obx(() {
+            final isFav = bookController.wishlistedIds.contains(book!.id);
+            return GestureDetector(
+              onTap: () {
+                log("${book!.title} clicked");
+                bookController.addWishList(book!.id);
+              },
+              child: Icon(
+                isFav ? Icons.favorite : Icons.favorite_border_outlined,
+                color: isFav ? Colors.red : Colors.black,
+              ),
+            );
+          }),
         ],
       ),
     );

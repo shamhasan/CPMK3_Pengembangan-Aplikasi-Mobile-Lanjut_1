@@ -1,18 +1,22 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/di/application_module.dart';
+import 'package:used_book_marketplace_app/routes/app_routes.dart';
 import 'package:used_book_marketplace_app/services/auth/repositories/admin_repository.dart';
+import 'package:used_book_marketplace_app/services/auth/repositories/auth_repository.dart';
 
 class AdminController extends GetxController {
   final AdminRepository repository = locator<AdminRepository>();
+  final AuthRepository authRepository = locator<AuthRepository>();
+  final _firestore = FirebaseFirestore.instance;
 
   final reasonController = TextEditingController();
   final bookController = Get.find<BookController>();
   RxBool isLoading = false.obs;
 
-  Future<void> approvedBook(String bookId) {
+  Future<void> approvedBook(String bookId, String sellerId) {
     return Get.dialog(
       AlertDialog(
         title: Text("Konfirmasi"),
@@ -23,7 +27,7 @@ class AdminController extends GetxController {
             onPressed: () async {
               try {
                 isLoading.value = true;
-                final result = await repository.approveBook(bookId);
+                final result = await repository.approveBook(bookId, sellerId);
                 result.fold(
                   (failure) {
                     Get.back();
@@ -35,7 +39,6 @@ class AdminController extends GetxController {
                     );
                   },
                   (success) {
-                    // Update local state in BookController
                     final index = bookController.books.indexWhere(
                       (b) => b?.id == bookId,
                     );
@@ -43,6 +46,9 @@ class AdminController extends GetxController {
                       bookController.books[index] = bookController.books[index]!
                           .copyWith(isApproved: "approved");
                     }
+                    bookController.pendingBooks.removeWhere(
+                      (b) => b?.id == bookId,
+                    );
 
                     Get.back();
                     Get.snackbar(
@@ -85,7 +91,7 @@ class AdminController extends GetxController {
                   ),
                   actions: [
                     TextButton(
-                      onPressed: () => Get.back(),
+                      onPressed: () => Get.toNamed(AppRoutes.detailBookScreen),
                       child: Text("Batal"),
                     ),
                     TextButton(
@@ -107,7 +113,6 @@ class AdminController extends GetxController {
                               );
                             },
                             (success) {
-                              // Update local state in BookController
                               final index = bookController.books.indexWhere(
                                 (b) => b?.id == bookId,
                               );
@@ -130,10 +135,10 @@ class AdminController extends GetxController {
                             },
                           );
                           isLoading.value = false;
-                          Get.back();
+                          Get.toNamed(AppRoutes.detailBookScreen);
                         } catch (e) {
                           isLoading.value = false;
-                          Get.back();
+                          Get.toNamed(AppRoutes.detailBookScreen);
                         }
                       },
                       child: Text("Ya"),

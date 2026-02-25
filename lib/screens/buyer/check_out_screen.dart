@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/const/app_constant.dart';
+import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/controllers/order_controller.dart';
 import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_address_card.dart';
 import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_book_detail_card.dart';
@@ -17,6 +18,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final orderController = Get.find<OrderController>();
+  final bookController = Get.find<BookController>();
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +105,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           totalPrice: order.totalPrice,
           onPressed: () async {
             await orderController.checkoutOrder(order.id);
+            await bookController.getVisibleBooks();
           },
         );
       }),

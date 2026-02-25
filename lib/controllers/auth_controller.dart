@@ -40,10 +40,17 @@ class AuthController extends GetxController {
     final user = repository.currentUser;
     if (user != null) {
       final userData = await repository.getUser(user.uid);
-      currentUser.value = userData;
-      if (userData != null) {
-        role.value = userData.role;
-      }
+      userData.fold(
+        (error) {
+          Get.snackbar("Error", error.toString());
+        },
+        (user) {
+          currentUser.value = user;
+          if (user != null) {
+            role.value = user.role;
+          }
+        },
+      );
     }
   }
 
@@ -74,7 +81,7 @@ class AuthController extends GetxController {
     if (user != null) {
       user.reload();
       await checkEmailVerified();
-      if (user != null && !user.emailVerified) {
+      if (!user.emailVerified) {
         await user.sendEmailVerification();
         Get.snackbar(
           'Verifikasi Email',
@@ -90,14 +97,21 @@ class AuthController extends GetxController {
   }
 
   Future<void> checkEmailVerified() async {
-    bool emailVerified = await repository.checkEmailVerified();
-    if (emailVerified) {
-      await getCurrentUser();
-      Get.snackbar(
-        "Sukses Verifikasi",
-        "Akun anda telah terverifikasi, silakan lanjutkan ke aplikasi",
-      );
-    }
+    final emailVerified = await repository.checkEmailVerified();
+    emailVerified.fold(
+      (error) {
+        Get.snackbar("Error", error.toString());
+      },
+      (emailVerified) {
+        if (emailVerified) {
+          getCurrentUser();
+          Get.snackbar(
+            "Sukses Verifikasi",
+            "Akun anda telah terverifikasi, silakan lanjutkan ke aplikasi",
+          );
+        }
+      },
+    );
   }
 
   Future<void> phoneVerify(AppUser user, String phoneNumber) async {
@@ -168,17 +182,19 @@ class AuthController extends GetxController {
     Get.offAllNamed(AppRoutes.login);
   }
 
-  Future<Either<String, AppUser>> getUserById(String userId) async {
+  Future<void> getUserById(String userId) async {
     try {
       final user = await repository.getUser(userId);
-      if (user != null) {
-        bookOwner.value = user;
-        return Right(user);
-      } else {
-        return Left("User tidak ditemukan");
-      }
+      user.fold(
+        (error) {
+          Get.snackbar("Error", error.toString());
+        },
+        (user) {
+          bookOwner.value = user;
+        },
+      );
     } catch (e) {
-      return Left(e.toString());
+      Get.snackbar("Error", e.toString());
     }
   }
 
@@ -195,6 +211,37 @@ class AuthController extends GetxController {
 
     final user = currentUser.value;
 
+    if (user is Seller && user != null) {
+      final result = await repository.phoneAndAddressVerify(
+        user,
+        phoneNumber,
+        address,
+      );
+
+      result.fold(
+        (errorMessage) {
+          Get.snackbar(
+            "Failed",
+            errorMessage,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Get.theme.colorScheme.error,
+            colorText: Get.theme.colorScheme.onError,
+          );
+        },
+        (successMessage) async {
+          user.address = address;
+          user.phoneNumber = phoneNumber;
+          currentUser.refresh();
+
+          Get.snackbar(
+            "Sukses",
+            successMessage,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        },
+      );
+      log("Terupdate : ${user.address} & ${user.phoneNumber}");
+    }
     if (user is Buyer && user != null) {
       final result = await repository.phoneAndAddressVerify(
         user,
@@ -225,8 +272,6 @@ class AuthController extends GetxController {
         },
       );
       log("Terupdate : ${user.address} & ${user.phoneNumber}");
-    } else {
-      Get.snackbar("Warning", "User tidak ditemukan");
     }
   }
 

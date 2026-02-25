@@ -59,9 +59,12 @@ class PhoneAndAddressVerifyScreen extends StatelessWidget {
                           "Submit button pressed: ${_authController.phoneNumber.text}",
                         );
 
-                        _authController.phoneAndAddressVerify(
+                        await _authController.phoneAndAddressVerify(
                           _authController.phoneNumber.text,
                           _authController.address.text,
+                        );
+                        log(
+                          "Phone and address verified ${_authController.phoneNumber.text}, ${_authController.address.text}",
                         );
                         await _authController.getBuyerPhoneAndAddres();
                         Get.back();
