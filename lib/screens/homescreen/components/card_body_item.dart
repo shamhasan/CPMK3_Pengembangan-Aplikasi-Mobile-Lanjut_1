@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:used_book_marketplace_app/components/card/card_header_content.dart';
-import 'package:used_book_marketplace_app/components/card/card_text_content.dart';
+import 'package:used_book_marketplace_app/screens/homescreen/components/card_header_content.dart';
+import 'package:used_book_marketplace_app/screens/homescreen/components/card_text_content.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/services/book/model/book.dart';

@@ -215,7 +215,6 @@ class OrderDataSource {
     String bookId,
   ) async {
     try {
-      // 1. Fetch Book
       DocumentSnapshot bookSnapshot = await _firestore
           .collection('books')
           .doc(bookId)
@@ -227,7 +226,6 @@ class OrderDataSource {
 
       Book book = Book.fromJson(bookSnapshot.data() as Map<String, dynamic>);
 
-      // 2. Fetch Seller
       DocumentSnapshot sellerSnapshot = await _firestore
           .collection('users')
           .doc(book.sellerId)

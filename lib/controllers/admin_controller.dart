@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
@@ -10,7 +9,6 @@ import 'package:used_book_marketplace_app/services/auth/repositories/auth_reposi
 class AdminController extends GetxController {
   final AdminRepository repository = locator<AdminRepository>();
   final AuthRepository authRepository = locator<AuthRepository>();
-  final _firestore = FirebaseFirestore.instance;
 
   final reasonController = TextEditingController();
   final bookController = Get.find<BookController>();
@@ -51,6 +49,7 @@ class AdminController extends GetxController {
                     );
 
                     Get.back();
+                    Get.toNamed(AppRoutes.adminDashboardScreen);
                     Get.snackbar(
                       "Sukses",
                       success,

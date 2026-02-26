@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
+import 'package:used_book_marketplace_app/screens/auth/components/login_form_field.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
-import 'package:used_book_marketplace_app/screens/widget/custom_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -54,20 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
             SizedBox(height: 36),
-            CustomTextField(
-              labelText: 'Email',
-              hintText: 'Enter your email here',
-              prefixIcon: Icon(Icons.email),
-              controller: authController.email,
-            ),
-            SizedBox(height: 16),
-            CustomTextField(
-              labelText: 'Password',
-              hintText: 'Enter your password here',
-              prefixIcon: Icon(Icons.key),
-              controller: authController.password,
-              isObscure: true,
-            ),
+            LoginFormField(authController: authController),
             SizedBox(height: 36),
             CustomOutlinedButton(
               title: 'Login',

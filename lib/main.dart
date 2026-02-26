@@ -17,9 +17,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      getPages: AppRoutes.routes,
-      home: const RegisterScreen(),
-    );
+    return GetMaterialApp(getPages: AppRoutes.routes, home: RegisterScreen());
   }
 }

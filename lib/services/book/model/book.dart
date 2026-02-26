@@ -1,5 +1,3 @@
-import 'package:used_book_marketplace_app/const/app_constant.dart';
-
 class Book {
   final String id;
   final String sellerId;

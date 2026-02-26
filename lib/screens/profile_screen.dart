@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/notification_controller.dart';
 import 'package:used_book_marketplace_app/screens/admin/admin_profile_screen.dart';
-import 'package:used_book_marketplace_app/screens/buyer/buyer_profile_screen.dart';
+import 'package:used_book_marketplace_app/screens/buyer/profile_screen/buyer_profile_screen.dart';
 import 'package:used_book_marketplace_app/screens/seller/seller_profile_screen.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
 
@@ -22,10 +22,6 @@ class ProfileScreen extends StatelessWidget {
         return SafeArea(child: _buildContent(context));
       }
     });
-  }
-
-  Widget _buildBody(BuildContext context) {
-    return _buildContent(context);
   }
 
   Widget _buildContent(BuildContext context) {

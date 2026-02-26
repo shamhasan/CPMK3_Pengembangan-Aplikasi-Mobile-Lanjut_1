@@ -1,8 +1,7 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:used_book_marketplace_app/components/card/home_screen_card_builder.dart';
+import 'package:used_book_marketplace_app/screens/homescreen/components/category_options_bar.dart';
+import 'package:used_book_marketplace_app/screens/homescreen/components/home_screen_card_builder.dart';
 import 'package:used_book_marketplace_app/controllers/admin_controller.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
@@ -94,37 +93,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           SizedBox(height: 8),
-          Container(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Kategori",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                Container(
-                  height: 25,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: bookController.categoryOptions.length,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 4.0),
-                        child: OutlinedButton(
-                          onPressed: () {
-                            log(
-                              "Kategori: ${bookController.categoryOptions[index]}",
-                            );
-                          },
-                          child: Text(bookController.categoryOptions[index]),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
+          CategoryOptionsBar(bookController: bookController),
           SizedBox(height: 8),
           Obx(() {
             if (authController.isLoading.value) {

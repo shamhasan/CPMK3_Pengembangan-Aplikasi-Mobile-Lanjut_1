@@ -3,11 +3,11 @@ import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/const/app_constant.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/controllers/order_controller.dart';
-import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_address_card.dart';
-import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_book_detail_card.dart';
-import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_bottom_checkout_bar.dart';
-import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_payment_method.dart';
-import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_summary_card.dart';
+import 'package:used_book_marketplace_app/screens/buyer/checkout_screen/components/build_address_card.dart';
+import 'package:used_book_marketplace_app/screens/buyer/checkout_screen/components/build_book_detail_card.dart';
+import 'package:used_book_marketplace_app/screens/buyer/checkout_screen/components/build_bottom_checkout_bar.dart';
+import 'package:used_book_marketplace_app/screens/buyer/checkout_screen/components/build_payment_method.dart';
+import 'package:used_book_marketplace_app/screens/buyer/checkout_screen/components/build_summary_card.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -42,11 +42,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       backgroundColor: Colors.grey[100],
       body: Obx(() {
         final order = orderController.currentOrder.value;
-
         if (order == null) {
           return const Center(child: CircularProgressIndicator());
         }
-
         return SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -100,7 +98,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       bottomNavigationBar: Obx(() {
         final order = orderController.currentOrder.value;
         if (order == null) return const SizedBox.shrink();
-
         return BuildBottomCheckoutBar(
           totalPrice: order.totalPrice,
           onPressed: () async {

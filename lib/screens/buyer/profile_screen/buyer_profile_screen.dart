@@ -1,12 +1,9 @@
 import 'dart:developer';
-import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
+import 'package:used_book_marketplace_app/screens/buyer/profile_screen/components/address_phone_info_item.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
 import 'package:used_book_marketplace_app/services/auth/model/app_user.dart';
-
-import '../../routes/app_routes.dart';
 
 class BuyerProfileScreen extends StatelessWidget {
   const BuyerProfileScreen({
@@ -55,24 +52,7 @@ class BuyerProfileScreen extends StatelessWidget {
                   SizedBox(height: 5),
                   Text(user!.email),
                   SizedBox(height: 5),
-                  if (user!.phoneNumber.isEmpty || user!.address.isEmpty) ...[
-                    TextButton(
-                      onPressed: () {
-                        Get.toNamed(AppRoutes.phone);
-                      },
-                      child: Text("Add Phone Number and Address"),
-                    ),
-                  ] else if (user!.phoneNumber.isNotEmpty &&
-                      user!.address.isNotEmpty) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text("+62 ${user!.phoneNumber}"),
-                        Text(" | "),
-                        Text(user!.address),
-                      ],
-                    ),
-                  ],
+                  AddressPhoneInfoItem(user: user),
                   Expanded(child: Container()),
                   CustomOutlinedButton(
                     title: "Logout",

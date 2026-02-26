@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_image_optimizer/flutter_image_optimizer.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
@@ -44,6 +45,7 @@ class BookController extends GetxController {
   final ImagePicker imagePicker = ImagePicker();
 
   RxList<File> images = <File>[].obs;
+  RxList<File> optimizedImages = <File>[].obs;
   Rx<String> selectedConditionLevel = 'C'.obs;
   RxString selectedCategory = 'Komputer & Teknologi'.obs;
 
@@ -184,7 +186,54 @@ class BookController extends GetxController {
   Future<void> pickImages() async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages != null) {
-      images.addAll(selectedImages.map((image) => File(image.path)).toList());
+      for (var xFile in selectedImages) {
+        final originalFile = File(xFile.path);
+        final originalSize = await originalFile.length();
+
+        try {
+          final optimized = await ImageOptimizer.optimizeFile(
+            xFile.path,
+            options: OptimizationOptions(quality: 50),
+          );
+          final outputPath = optimized.outputPath;
+
+          if (outputPath != null) {
+            final optimizedFile = File(outputPath);
+            final optimizedSize = await optimizedFile.length();
+
+            log("--- Image Optimization Log ---");
+            log("File: ${xFile.name}");
+            log(
+              "Original Size: ${(originalSize / 1024).toStringAsFixed(2)} KB",
+            );
+            log(
+              "Optimized Size: ${(optimizedSize / 1024).toStringAsFixed(2)} KB",
+            );
+            log(
+              "Reduction: ${((1 - (optimizedSize / originalSize)) * 100).toStringAsFixed(2)}%",
+            );
+            log("------------------------------");
+
+            if (optimizedSize < originalSize) {
+              optimizedImages.add(optimizedFile);
+            } else {
+              optimizedImages.add(originalFile);
+            }
+
+            images.add(originalFile);
+          } else {
+            log(
+              "Optimization returned null path for ${xFile.name}, using original.",
+            );
+            images.add(originalFile);
+            optimizedImages.add(originalFile);
+          }
+        } catch (e) {
+          log("Error optimizing ${xFile.name}: $e. Using original file.");
+          images.add(originalFile);
+          optimizedImages.add(originalFile);
+        }
+      }
     }
   }
 
@@ -290,8 +339,12 @@ class BookController extends GetxController {
       Get.snackbar("Gagal", "Minimal harus upload 4 foto.");
       return;
     }
-    if (title.text.isEmpty || price.text.isEmpty) {
-      Get.snackbar("Gagal", "Judul dan Harga tidak boleh kosong.");
+    if (title.text.isEmpty ||
+        price.text.isEmpty ||
+        author.text.isEmpty ||
+        selectedCategory.value.isEmpty ||
+        selectedConditionLevel.value.isEmpty) {
+      Get.snackbar("Gagal", "Lengkapi Isian");
       return;
     }
 
@@ -300,7 +353,7 @@ class BookController extends GetxController {
       String currentSellerId = authRepository.currentUser!.uid;
 
       final Either<String, List<String>> uploadResult = await repository
-          .uploadImages(images);
+          .uploadImages(optimizedImages);
 
       final List<String> uploadedUrls = uploadResult.fold<List<String>>((
         failure,

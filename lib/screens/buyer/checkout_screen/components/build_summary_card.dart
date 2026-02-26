@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:used_book_marketplace_app/screens/buyer/components/checkout/build_summary_row.dart';
+import 'package:used_book_marketplace_app/screens/buyer/checkout_screen/components/build_summary_row.dart';
 
 class BuildSummaryCard extends StatelessWidget {
   const BuildSummaryCard({

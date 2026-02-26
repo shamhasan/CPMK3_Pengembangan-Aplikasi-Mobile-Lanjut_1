@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import 'package:used_book_marketplace_app/screens/buyer/order/order_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/wishlist_screen.dart';
-import 'package:used_book_marketplace_app/screens/home_screen.dart';
+import 'package:used_book_marketplace_app/screens/homescreen/home_screen.dart';
 import 'package:used_book_marketplace_app/screens/profile_screen.dart';
 
 class NavBarController extends GetxController {
@@ -17,14 +17,9 @@ class NavBarController extends GetxController {
   void onInit() {
     // TODO: implement onInit
     super.onInit();
-    // String role = Get.find<Authcontrollers>().getUserRole();
   }
 
   final List<Widget> pages = [
-    // Get.toNamed(AppRoutes.home),
-    // Get.toNamed(AppRoutes.wishlist),
-    // Get.toNamed(AppRoutes.order),
-    // Get.toNamed(AppRoutes.profile),
     HomeScreen(),
     WishlistScreen(),
     OrderScreen(),

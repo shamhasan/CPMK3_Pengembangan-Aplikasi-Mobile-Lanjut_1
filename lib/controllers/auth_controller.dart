@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:used_book_marketplace_app/const/app_constant.dart';
 import 'package:used_book_marketplace_app/di/application_module.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
 
@@ -14,7 +15,8 @@ class AuthController extends GetxController {
   final AuthRepository repository = locator<AuthRepository>();
 
   Rxn<AppUser> currentUser = Rxn<AppUser>();
-  var role = "buyer".obs;
+
+  RxString selectedRole = Role.Buyer.name.obs;
 
   RxBool isLoading = false.obs;
   Rxn<AppUser> bookOwner = Rxn<AppUser>();
@@ -47,7 +49,7 @@ class AuthController extends GetxController {
         (user) {
           currentUser.value = user;
           if (user != null) {
-            role.value = user.role;
+            selectedRole.value = user.role;
           }
         },
       );
@@ -66,7 +68,7 @@ class AuthController extends GetxController {
         email.value.text,
         password.value.text,
         name.value.text,
-        role.toLowerCase(),
+        selectedRole.toLowerCase(),
       );
       await getCurrentUser();
       Get.offAllNamed(AppRoutes.home);
@@ -175,7 +177,7 @@ class AuthController extends GetxController {
     await repository.logout();
 
     currentUser.value = null;
-    role.value = "buyer";
+    selectedRole.value = "buyer";
     email.clear();
     password.clear();
 

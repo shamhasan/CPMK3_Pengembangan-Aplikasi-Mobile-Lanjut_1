@@ -3,34 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:used_book_marketplace_app/controllers/auth_controller.dart';
 import 'package:used_book_marketplace_app/routes/app_routes.dart';
+import 'package:used_book_marketplace_app/screens/auth/components/register_form_field.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
-import 'package:used_book_marketplace_app/screens/widget/custom_text_field.dart';
 
-class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+class RegisterScreen extends StatelessWidget {
+  RegisterScreen({super.key});
 
-  @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
-}
-
-enum Role { Buyer, Seller }
-
-class _RegisterScreenState extends State<RegisterScreen> {
   final authController = Get.put(AuthController());
-  String _selectedRole = Role.Buyer.name;
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    authController.email.clear();
-    authController.name.clear();
-    authController.password.clear();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,45 +45,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               SizedBox(height: 36),
-              CustomTextField(
-                labelText: 'Email',
-                hintText: 'Enter your email here',
-                prefixIcon: Icon(Icons.email),
-                controller: authController.email,
-              ),
-              SizedBox(height: 16),
-              CustomTextField(
-                labelText: 'Name',
-                hintText: 'Enter your name here',
-                prefixIcon: Icon(Icons.person),
-                controller: authController.name,
-              ),
-              SizedBox(height: 16),
-              CustomTextField(
-                labelText: 'Password',
-                hintText: 'Enter your password here',
-                prefixIcon: Icon(Icons.key),
-                controller: authController.password,
-                isObscure: true,
-              ),
-              SizedBox(height: 16),
-              DropdownButtonFormField(
-                initialValue: Role.Buyer,
-                decoration: InputDecoration(
-                  labelText: 'Select Role',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15.0),
-                    borderSide: BorderSide(width: 5),
-                  ),
-                ),
-                items: Role.values
-                    .map((e) => DropdownMenuItem(value: e, child: Text(e.name)))
-                    .toList(),
-                onChanged: (value) {
-                  _selectedRole = value!.name;
-                  authController.role.value = _selectedRole;
-                },
-              ),
+              RegisterFormField(authController: authController),
               SizedBox(height: 36),
               CustomOutlinedButton(
                 title: 'Register',

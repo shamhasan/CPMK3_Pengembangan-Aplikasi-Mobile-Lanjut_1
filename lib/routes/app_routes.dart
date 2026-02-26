@@ -4,15 +4,15 @@ import 'package:used_book_marketplace_app/screens/auth/login_screen.dart';
 import 'package:used_book_marketplace_app/screens/auth/phone_and_address_verify_screen.dart';
 import 'package:used_book_marketplace_app/screens/auth/register_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/cart_screen.dart';
-import 'package:used_book_marketplace_app/screens/buyer/check_out_screen.dart';
+import 'package:used_book_marketplace_app/screens/buyer/checkout_screen/check_out_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/order/detail_order/detail_order_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/order_confirmation_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/search_screen.dart';
 import 'package:used_book_marketplace_app/screens/buyer/wishlist_screen.dart';
-import 'package:used_book_marketplace_app/screens/detail_book_screen.dart';
+import 'package:used_book_marketplace_app/screens/detail_book_screen/detail_book_screen.dart';
 import 'package:used_book_marketplace_app/screens/main_navigation_screen.dart';
 import 'package:used_book_marketplace_app/screens/profile_screen.dart';
-import 'package:used_book_marketplace_app/screens/seller/add_book_screen.dart';
+import 'package:used_book_marketplace_app/screens/seller/add_book/add_book_screen.dart';
 import 'package:used_book_marketplace_app/screens/seller/listing_screen.dart';
 import 'package:used_book_marketplace_app/screens/seller/notification_screen.dart';
 
