@@ -35,7 +35,13 @@ class BuyerOrderScreenItem extends StatelessWidget {
           child: ListTile(
             leading: Image.network(item.bookCover),
             title: Text(item.bookTitle + " - " + item.status),
-            subtitle: Text(item.bookPrice.toString()),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.bookPrice.toString()),
+                Text("${item.id.toString()} book id: ${item.bookId.toString()}"),
+              ],
+            ),
             trailing:
                 item.status == OrderStatus.pending.name ||
                     item.status == OrderStatus.processing.name

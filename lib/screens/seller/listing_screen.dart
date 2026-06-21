@@ -16,6 +16,7 @@ class ListingScreen extends StatefulWidget {
 
 class _ListingScreenState extends State<ListingScreen> {
   final bookController = Get.find<BookController>();
+  final authController = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -56,9 +57,12 @@ class _ListingScreenState extends State<ListingScreen> {
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       log(
                         "Book Title pressed: ${bookController.ownBooks[index]!.title}",
+                      );
+                      await authController.getUserById(
+                        bookController.ownBooks[index]!.sellerId,
                       );
                       Get.toNamed(
                         AppRoutes.detailBookScreen,

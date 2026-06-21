@@ -19,7 +19,7 @@ class AuthController extends GetxController {
   RxString selectedRole = Role.Buyer.name.obs;
 
   RxBool isLoading = false.obs;
-  Rxn<AppUser> bookOwner = Rxn<AppUser>();
+  Rxn<Seller> bookOwner = Rxn<Seller>();
 
   @override
   void onReady() async {
@@ -192,7 +192,7 @@ class AuthController extends GetxController {
           Get.snackbar("Error", error.toString());
         },
         (user) {
-          bookOwner.value = user;
+          bookOwner.value = user as Seller;
         },
       );
     } catch (e) {

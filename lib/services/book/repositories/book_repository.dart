@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -32,6 +33,7 @@ class BookRepository {
   }
 
   Future<Either<String, List<String>>> uploadImages(List<File> images) async {
+    log(images.length.toString());
     return await source.uploadImages(images);
   }
 

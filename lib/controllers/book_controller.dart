@@ -193,7 +193,7 @@ class BookController extends GetxController {
         try {
           final optimized = await ImageOptimizer.optimizeFile(
             xFile.path,
-            options: OptimizationOptions(quality: 50),
+            options: OptimizationOptions(quality: 50, maxFileSize: 100000),
           );
           final outputPath = optimized.outputPath;
 
@@ -238,7 +238,12 @@ class BookController extends GetxController {
   }
 
   void removeImage(int index) {
-    images.removeAt(index);
+    if (index >= 0 && index < images.length) {
+      images.removeAt(index);
+    }
+    if (index >= 0 && index < optimizedImages.length) {
+      optimizedImages.removeAt(index);
+    }
   }
 
   final List<String> conditionLevelOptions = ['A', 'B', 'C', 'D'];

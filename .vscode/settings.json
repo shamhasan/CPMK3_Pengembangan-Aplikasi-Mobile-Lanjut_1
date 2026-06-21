@@ -1,3 +1,6 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "dart.flutterSdkPath": ".fvm/versions/stable",
+  "dart.sdkPath": ".fvm/versions/stable/bin/cache/dart-sdk",
+  "dart.runPubGetOnPubspecChanges": "always"
 }

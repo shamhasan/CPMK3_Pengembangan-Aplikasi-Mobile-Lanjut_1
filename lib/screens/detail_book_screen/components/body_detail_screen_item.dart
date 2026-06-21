@@ -14,7 +14,7 @@ class BodyDetailScreenItem extends StatelessWidget {
   });
 
   final Book book;
-  final Seller owner;
+  final AppUser owner;
 
   @override
   Widget build(BuildContext context) {

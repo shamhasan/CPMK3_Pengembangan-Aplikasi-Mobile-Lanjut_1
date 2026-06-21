@@ -9,7 +9,7 @@ class SellerAndTitleItem extends StatelessWidget {
     required this.book,
   });
 
-  final Seller owner;
+  final AppUser owner;
   final Book book;
 
   @override
@@ -44,7 +44,7 @@ class SellerAndTitleItem extends StatelessWidget {
                   horizontal: 4.0,
                   vertical: 1.0,
                 ),
-                child: Text(owner.rating.toString() + "⭐"),
+                child: Text((owner as Seller).rating.toString() + "⭐"),
               ),
             ),
           ],
@@ -62,9 +62,11 @@ class SellerAndTitleItem extends StatelessWidget {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               Text(
-                owner.address.isEmpty
-                    ? "Indonesia" + "\n" + owner.phoneNumber
-                    : owner.address + "\n" + owner.phoneNumber,
+                (owner as Seller).address.isEmpty
+                    ? "Indonesia" + "\n" + (owner as Seller).phoneNumber
+                    : (owner as Seller).address +
+                          "\n" +
+                          (owner as Seller).phoneNumber,
               ),
             ],
           ),

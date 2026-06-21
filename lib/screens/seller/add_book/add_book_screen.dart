@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_instance/get_instance.dart';
 import 'package:used_book_marketplace_app/controllers/book_controller.dart';
 import 'package:used_book_marketplace_app/screens/seller/add_book/components/add_book_form_field.dart';
 import 'package:used_book_marketplace_app/screens/seller/add_book/components/image_pick_container.dart';
 import 'package:used_book_marketplace_app/screens/widget/custom_button.dart';
-import 'package:used_book_marketplace_app/screens/widget/custom_multi_line_text_field.dart';
-import 'package:used_book_marketplace_app/screens/widget/custom_text_field.dart';
 
 class AddBookScreen extends StatefulWidget {
   const AddBookScreen({super.key});

@@ -27,7 +27,7 @@ class DetailBookScreen extends StatelessWidget {
     }
     final book = Get.arguments["book"] as Book;
     final authController = Get.find<AuthController>();
-    final owner = authController.bookOwner.value as Seller;
+    final owner = authController.bookOwner.value;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -57,7 +57,7 @@ class DetailBookScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
-        child: BodyDetailScreenItem(book: book, owner: owner),
+        child: BodyDetailScreenItem(book: book, owner: owner!),
       ),
       bottomNavigationBar: authController.currentUser.value is Admin
           ? book.isApproved == "pending"
@@ -72,6 +72,8 @@ class DetailBookScreen extends StatelessWidget {
               book: book,
               authController: authController,
             )
+          : authController.currentUser.value is Seller
+          ? null
           : null,
     );
   }
